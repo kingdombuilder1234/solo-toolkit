@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guides &amp; Blog — Local-First Workflows for Solo Builders | Solo Toolkit</title>
+<meta name="description" content="Three practical guides for solo builders and freelancers: convert client PDFs to Markdown locally, check quote margin and VAT/3.3% math, and keep client files private with a zero-upload browser workflow.">
+<meta name="keywords" content="local first workflow, pdf to markdown guide, freelance quote margin guide, offline ai privacy checklist, zero upload browser tools">
+<link rel="canonical" href="https://kingdombuilder1234.github.io/solo-toolkit/blog/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Solo Toolkit">
+<meta property="og:title" content="Guides &amp; Blog — Local-First Workflows for Solo Builders">
+<meta property="og:description" content="Three practical guides on local PDF-to-Markdown, quote margin math, and privacy for solo AI work — with honest limits up front.">
+<meta property="og:url" content="https://kingdombuilder1234.github.io/solo-toolkit/blog/">
+<meta property="og:image" content="https://kingdombuilder1234.github.io/solo-toolkit/assets/og-banner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="Solo Toolkit — Zero-Upload Local Browser Tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Guides &amp; Blog — Solo Toolkit">
+<meta name="twitter:description" content="Local-first guides for solo builders: PDF to Markdown, quote math, and privacy checklists.">
+<meta name="twitter:image" content="https://kingdombuilder1234.github.io/solo-toolkit/assets/og-banner.png">
+<style>
+  :root{--bg:#f8fafc;--surface:#ffffff;--ink:#0f172a;--body:#1e293b;--muted:#475569;--line:#e2e8f0;--accent:#0f766e;--accent-dark:#115e59;--accent-soft:#f0fdfa;--accent-bd:#99f6e4;--warn-bg:#fffbeb;--warn-bd:#fcd34d;--warn-ink:#92400e}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--body);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px}
+  a:hover{color:var(--ink)}
+  .nav{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  .nav-inner{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:15.5px;color:var(--ink);text-decoration:none;letter-spacing:-0.02em}
+  .nav-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;font-weight:600}
+  .nav-links a{text-decoration:none;color:var(--muted)}
+  .nav-links a:hover{color:var(--accent-dark)}
+  .wrap{max-width:860px;margin:0 auto;padding:26px 20px 56px}
+  .back{display:inline-block;font-size:14px;font-weight:700;text-decoration:none;margin:0 0 18px}
+  .hero h1{font-size:30px;line-height:1.25;letter-spacing:-0.025em;color:var(--ink);margin:0 0 10px}
+  .hero p{margin:0 0 22px;color:var(--muted);max-width:640px}
+  .posts{display:grid;gap:16px;margin:0 0 30px}
+  .post{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 26px;box-shadow:0 1px 3px rgba(15,23,42,0.04);display:flex;flex-direction:column;gap:8px}
+  .kicker{display:inline-block;width:fit-content;font-size:11.5px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--accent-dark);background:var(--accent-soft);border:1px solid var(--accent-bd);padding:2px 9px;border-radius:999px}
+  .post h2{font-size:20px;line-height:1.35;letter-spacing:-0.015em;color:var(--ink);margin:0}
+  .post p{margin:0;font-size:14.5px;color:var(--body)}
+  .post a.read{font-weight:700;font-size:14px;text-decoration:none}
+  .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 22px}
+  .box h2{font-size:18px;margin:0 0 8px;color:var(--ink)}
+  .box p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+  .box ul{margin:0;padding-left:20px;font-size:14px}
+  .box li{margin-bottom:6px}
+  .limits{background:var(--warn-bg);border:1px solid var(--warn-bd);border-radius:12px;padding:16px 18px;color:var(--warn-ink);font-size:13.5px;margin:0 0 10px}
+  .limits h2{font-size:15px;margin:0 0 6px}
+  .limits ul{margin:0;padding-left:18px}
+  footer{max-width:860px;margin:0 auto;padding:0 20px 40px;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.6}
+  @media (max-width:640px){
+    .wrap{padding:18px 12px 40px}
+    .hero h1{font-size:23px}
+    .post{padding:20px 18px}
+    .post h2{font-size:18px}
+  }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Primary navigation">
+  <div class="nav-inner">
+    <a class="brand" href="https://kingdombuilder1234.github.io/solo-toolkit/">Solo Toolkit</a>
+    <div class="nav-links">
+      <a href="https://kingdombuilder1234.github.io/solo-toolkit/pdf2md/">PDF → MD</a>
+      <a href="https://kingdombuilder1234.github.io/solo-toolkit/taxquote/">VAT / 3.3% Calc</a>
+      <a href="https://ssenlc.gumroad.com/l/solo-builder-bundle">2-Tool Bundle ($39)</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <a class="back" href="https://kingdombuilder1234.github.io/solo-toolkit/">← Back to Free Tools</a>
+
+  <header class="hero">
+    <h1>Guides &amp; Blog</h1>
+    <p>Practical, plain-English guides for solo builders and freelancers who want to keep client PDFs, pricing numbers, and notes on their own machine — with the limits stated up front.</p>
+  </header>
+
+  <section class="posts" aria-label="Guides">
+    <article class="post">
+      <span class="kicker">Local Workflow Guide</span>
+      <h2><a href="https://kingdombuilder1234.github.io/solo-toolkit/blog/pdf2md-workflow.html" style="text-decoration:none;color:var(--ink)">A Practical Workflow for Converting Client PDFs to Markdown Without Uploading Files</a></h2>
+      <p>How to confirm a PDF is text-based, verify zero outgoing requests in DevTools in five seconds, clean the Markdown in two quick passes, and use it in Notion, Obsidian, or AI prompts.</p>
+      <a class="read" href="https://kingdombuilder1234.github.io/solo-toolkit/blog/pdf2md-workflow.html">Read the guide →</a>
+    </article>
+
+    <article class="post">
+      <span class="kicker">Pricing &amp; Margin Guide</span>
+      <h2><a href="https://kingdombuilder1234.github.io/solo-toolkit/blog/quote-margin-guide.html" style="text-decoration:none;color:var(--ink)">A Calm Guide to Freelance Quote, Margin, and Tax Math (Without Exposing Client Rates)</a></h2>
+      <p>Separate supply price, VAT, 3.3% withholding, direct costs, and true margin — plus the margin-vs-markup trap and when a cost-hidden quote sheet makes sense.</p>
+      <a class="read" href="https://kingdombuilder1234.github.io/solo-toolkit/blog/quote-margin-guide.html">Read the guide →</a>
+    </article>
+
+    <article class="post">
+      <span class="kicker">Privacy &amp; Trust Checklist</span>
+      <h2><a href="https://kingdombuilder1234.github.io/solo-toolkit/blog/offline-ai-privacy.html" style="text-decoration:none;color:var(--ink)">Local-First Privacy for Solo AI Work: A Practical Checklist (No Paranoia Required)</a></h2>
+      <p>Sort files into three buckets, run the five-second DevTools Network check, test offline after load, and plan plain JSON backups — with honest boundaries of lightweight local tools.</p>
+      <a class="read" href="https://kingdombuilder1234.github.io/solo-toolkit/blog/offline-ai-privacy.html">Read the guide →</a>
+    </article>
+  </section>
+
+  <section class="box" aria-label="Full offline editions">
+    <h2>Full Offline Editions (One-Time Payment on Gumroad)</h2>
+    <p>Optional standalone single-HTML editions for people who run these workflows every week. One-time payment, no subscription, still 100% local.</p>
+    <ul>
+      <li><a href="https://ssenlc.gumroad.com/l/localprompt-pdf-md-vault">LocalPrompt + PDF→MD Vault — $29</a></li>
+      <li><a href="https://ssenlc.gumroad.com/l/quote-margin-calculator">Quote &amp; Margin Calculator — $19</a></li>
+      <li><a href="https://ssenlc.gumroad.com/l/solo-builder-bundle">2-Tool Solo Builder Bundle — $39 (both tools together)</a></li>
+    </ul>
+  </section>
+
+  <section class="limits" aria-label="Honest limitations">
+    <h2>Honest Limitations Up Front</h2>
+    <ul>
+      <li><strong>PDF → Markdown tool:</strong> text-based PDF, TXT, and MD files up to <strong>20 MB only</strong>. No OCR for scanned image PDFs, and no encrypted/password-protected PDFs.</li>
+      <li><strong>VAT / 3.3% calculator and quote guides:</strong> arithmetic helper only — <strong>not tax, accounting, or legal advice</strong>, and no contract generation. Confirm official filings with a qualified professional.</li>
+      <li><strong>Guides are informational only.</strong> Always verify figures and output against your own documents, Excel version, and local rules.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Solo Toolkit · 100% static browser utilities · Zero external trackers, scripts, or uploads.<br>Informational tools only — no contract generation, not tax or legal advice.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline &amp; Local-First AI Privacy Checklist for Solo Builders — Solo Toolkit</title>
+<meta name="description" content="Practical, non-alarmist habits to keep client PDFs, notes, and pricing private in solo AI workflows — including the 5-second DevTools Network check and honest limits.">
+<meta name="keywords" content="offline ai privacy, local first workflow, client data privacy solo business, zero network browser tools, pdf privacy checklist">
+<link rel="canonical" href="https://kingdombuilder1234.github.io/solo-toolkit/blog/offline-ai-privacy.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Local-First Privacy for Solo AI Work: A Practical Checklist (No Paranoia Required)">
+<meta property="og:description" content="Practical habits to keep client PDFs, notes, and pricing private in solo AI workflows — including the 5-second DevTools Network check.">
+<meta property="og:url" content="https://kingdombuilder1234.github.io/solo-toolkit/blog/offline-ai-privacy.html">
+<meta property="og:site_name" content="Solo Toolkit">
+<meta property="og:image" content="https://kingdombuilder1234.github.io/solo-toolkit/assets/og-banner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="Solo Toolkit — Zero-Upload Local Browser Tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Local-First Privacy Checklist for Solo AI Work">
+<meta name="twitter:description" content="Keep client files, prompts, and pricing private with simple local-first browser habits.">
+<meta name="twitter:image" content="https://kingdombuilder1234.github.io/solo-toolkit/assets/og-banner.png">
+<style>
+  :root{--bg:#f8fafc;--surface:#ffffff;--ink:#0f172a;--body:#1e293b;--muted:#475569;--line:#e2e8f0;--accent:#0f766e;--accent-dark:#115e59;--accent-soft:#f0fdfa;--accent-bd:#99f6e4;--slate-soft:#f1f5f9}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--body);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16.5px;line-height:1.72;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px}
+  a:hover{color:var(--ink)}
+  .nav{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  .nav-inner{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:15.5px;color:var(--ink);text-decoration:none;letter-spacing:-0.02em}
+  .nav-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;font-weight:600}
+  .nav-links a{text-decoration:none;color:var(--muted)}
+  .nav-links a:hover{color:var(--accent-dark)}
+  .wrap{max-width:760px;margin:0 auto;padding:34px 20px 64px}
+  article{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:38px 40px;box-shadow:0 1px 3px rgba(15,23,42,0.04)}
+  .kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--accent-dark);background:var(--accent-soft);border:1px solid var(--accent-bd);padding:3px 10px;border-radius:999px;margin-bottom:14px}
+  h1{font-size:30px;line-height:1.25;letter-spacing:-0.025em;color:var(--ink);margin:0 0 12px}
+  .meta{font-size:13.5px;color:var(--muted);margin:0 0 24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  h2{font-size:21px;line-height:1.35;color:var(--ink);margin:32px 0 12px;padding-top:6px;letter-spacing:-0.015em}
+  p{margin:0 0 15px}
+  ul,ol{margin:0 0 18px;padding-left:22px}
+  li{margin-bottom:8px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:0.9em;background:var(--slate-soft);padding:2px 6px;border-radius:4px;color:var(--ink)}
+  .trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0;padding:14px;border-radius:10px;background:var(--slate-soft);border:1px solid var(--line);text-align:center}
+  .trust-item strong{display:block;font-size:15px;color:var(--ink)}
+  .trust-item span{font-size:12.5px;color:var(--muted)}
+  .cta-box{margin:28px 0;padding:20px 22px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-bd)}
+  .cta-box h3{margin:0 0 6px;font-size:17px;color:var(--ink)}
+  .cta-box p{margin:0 0 14px;font-size:14.5px;color:var(--body)}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--accent);background:var(--accent);color:#fff}
+  .btn:hover{background:var(--accent-dark);color:#fff}
+  .btn.alt{background:#fff;color:var(--ink);border-color:#cbd5e1}
+  .btn.alt:hover{background:#f1f5f9;color:var(--ink)}
+  .limits{margin:28px 0 18px;padding:18px 20px;border-radius:10px;background:#f8fafc;border:1px solid var(--line);border-left:4px solid var(--ink)}
+  .limits h2{margin:0 0 10px;padding:0;font-size:17px}
+  .limits ul{margin:0}
+  .related{margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
+  .related h3{margin:0 0 10px;font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em}
+  .related ul{margin:0;padding-left:18px}
+  footer{max-width:760px;margin:20px auto 0;padding:0 20px;font-size:13px;color:var(--muted);text-align:center;line-height:1.6}
+  @media (max-width:640px){
+    .wrap{padding:18px 12px 48px}
+    article{padding:24px 18px;border-radius:10px}
+    h1{font-size:23px}
+    h2{font-size:19px}
+    .trust-strip{grid-template-columns:1fr}
+    .btn{width:100%;text-align:center}
+  }
+  @media print{
+    .nav,.btn-row{display:none!important}
+    body{background:#fff}
+    article{border:none;box-shadow:none;padding:0}
+  }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Primary navigation">
+  <div class="nav-inner">
+    <a class="brand" href="https://kingdombuilder1234.github.io/solo-toolkit/">Solo Toolkit</a>
+    <div class="nav-links">
+      <a href="https://kingdombuilder1234.github.io/solo-toolkit/pdf2md/">PDF → MD</a>
+      <a href="https://kingdombuilder1234.github.io/solo-toolkit/taxquote/">VAT / 3.3% Calc</a>
+      <a href="https://ssenlc.gumroad.com/l/solo-builder-bundle">2-Tool Bundle ($39)</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <article>
+    <span class="kicker">Privacy &amp; Trust Checklist</span>
+    <h1>Local-First Privacy for Solo AI Work: A Practical Checklist (No Paranoia Required)</h1>
+    <p class="meta">5-second DevTools audit · Offline backups · Honest boundaries</p>
+
+    <p>If you run a solo business or freelance practice, privacy advice online often swings between two extremes: either "just upload everything everywhere, nobody cares," or intimidating enterprise security frameworks built for a 500-person IT team. Neither extreme helps someone simply trying to finish client work cleanly on a Tuesday afternoon.</p>
+
+    <p>A calmer middle ground is <strong>local-first hygiene</strong>: keep the small, repetitive steps — extracting text from client PDFs, organizing reusable prompts, and double-checking quote math — strictly on your own machine whenever a local option is just as fast.</p>
+
+    <div class="trust-strip" role="region" aria-label="Local verification summary">
+      <div class="trust-item"><strong>0 Outgoing Requests</strong><span>Verify yourself in DevTools</span></div>
+      <div class="trust-item"><strong>0 External Scripts</strong><span>Plain static HTML &amp; CSS</span></div>
+      <div class="trust-item"><strong>0 Logins Needed</strong><span>No cloud account storage</span></div>
+    </div>
+
+    <p>Here is a practical checklist you can apply immediately, without installing heavy software or abandoning cloud tools where they genuinely shine.</p>
+
+    <h2>1. Classify Your Files Into Three Simple Buckets</h2>
+    <p>Before opening any web tool, sort the document you're holding into one of three buckets:</p>
+    <ul>
+      <li><strong>Public / low-risk:</strong> Published articles, public pricing pages, your own blog drafts. Cloud tools are completely fine here.</li>
+      <li><strong>Internal / operational:</strong> Standard checklists, template prompts, draft budgets without client identifiers. Prefer local storage where convenient.</li>
+      <li><strong>Client-sensitive / confidential:</strong> Named proposals, NDAs, internal SOPs, rate cards, and project briefs. Avoid uploading these to random free converter sites altogether.</li>
+    </ul>
+    <p>Most accidental leaks happen not from ignoring a big policy, but from tossing a Bucket 3 file into a quick free tool simply because it was the first search result.</p>
+
+    <h2>2. Run the 5-Second DevTools Check on Any Browser Tool</h2>
+    <p>A surprising number of "free browser utilities" still silently post your file to a remote endpoint behind the scenes. You don't have to read source code to verify basic behavior:</p>
+    <ol>
+      <li>Open the tool page in Chrome, Edge, or Firefox.</li>
+      <li>Press <code>F12</code> (or <code>Cmd + Option + I</code> on Mac) and click the <strong>Network</strong> tab.</li>
+      <li>Let the page finish loading, then clear the Network log.</li>
+      <li>Run a real action (drop a dummy file, type numbers, save a draft).</li>
+      <li>Look for outgoing requests. A true local-first static tool shows <strong>0 outgoing network requests</strong> during processing.</li>
+    </ol>
+    <p>You can test this exact flow on the free hub at <a href="https://kingdombuilder1234.github.io/solo-toolkit/">kingdombuilder1234.github.io/solo-toolkit/</a>, which hosts both a local PDF → Markdown extractor (<a href="https://kingdombuilder1234.github.io/solo-toolkit/pdf2md/"><code>/pdf2md/</code></a>) and a quick VAT 10% / 3.3% withholding calculator (<a href="https://kingdombuilder1234.github.io/solo-toolkit/taxquote/"><code>/taxquote/</code></a>) in plain JavaScript with no login and no external CDN scripts.</p>
+
+    <h2>3. Turn Off Wi-Fi After Load as a Bonus Sanity Check</h2>
+    <p>If you want one more ultra-simple test, load a static single-HTML tool once, toggle Airplane Mode on, and run your normal task. If the conversion or calculation completes without throwing a network error, you know for certain your workflow doesn't depend on a remote server.</p>
+    <p>That property is especially nice when traveling, working on unreliable Wi-Fi, or using locked-down laptops where installing desktop binaries isn't allowed.</p>
+
+    <h2>4. Plan Your Own Backups When You Skip the Cloud</h2>
+    <p>Local-first privacy comes with one clear responsibility: <strong>if there is no cloud account, there is no automatic cloud recovery</strong>. Clearing browser cache, switching laptops, or losing a drive can erase local storage if you never export a backup.</p>
+    <ul>
+      <li>Export your prompt library or workspace data as a dated JSON backup.</li>
+      <li>Prefer formats that support <strong>duplicate-skip merging</strong> when restoring so you never clutter your vault with copies.</li>
+      <li>Keep one backup copy in your own trusted folder (or encrypted backup drive).</li>
+    </ul>
+    <p>Remember: cloud apps like Notion are still fantastic for team collaboration and automatic cross-device sync. You don't have to pick one camp forever — use local single-HTML files for private extraction and sensitive scratchpads, and keep collaborative docs where teams actually work together.</p>
+
+    <div class="limits">
+      <h2>5. Honest Boundaries of Lightweight Local Tools</h2>
+      <ul>
+        <li><strong>PDF extraction limits:</strong> Pure-JS local converters handle <strong>text-based PDF, TXT, and MD files up to 20 MB only</strong>. <strong>Scanned image PDFs (no OCR)</strong> and <strong>encrypted/password-protected PDFs</strong> cannot be processed locally by these lightweight tools.</li>
+        <li><strong>Calculator limits:</strong> Quick browser calculators handle arithmetic only — <strong>no automated contract generation</strong>, no server sync, and <strong>not tax or legal advice</strong>. Always confirm official tax filings and legal agreements with a qualified professional.</li>
+      </ul>
+    </div>
+
+    <div class="cta-box">
+      <h3>Verify the Free Tools First — Upgrade Only If Needed</h3>
+      <p>Test our zero-network static tools right in your browser, or grab the one-time offline single-HTML editions if you want a full local workflow.</p>
+      <div class="btn-row">
+        <a class="btn" href="https://kingdombuilder1234.github.io/solo-toolkit/">Open Free Web Hub</a>
+        <a class="btn alt" href="https://ssenlc.gumroad.com/l/localprompt-pdf-md-vault">LocalPrompt ($29)</a>
+        <a class="btn alt" href="https://ssenlc.gumroad.com/l/quote-margin-calculator">Quote Calculator ($19)</a>
+        <a class="btn alt" href="https://ssenlc.gumroad.com/l/solo-builder-bundle">2-Tool Bundle ($39)</a>
+      </div>
+    </div>
+
+    <p>Privacy doesn't have to feel paranoid or slow. Sort files into three buckets, run a five-second Network tab check on new browser tools, keep simple JSON backups, and respect the honest limits of lightweight local software. That covers most solo workflows cleanly — with zero subscriptions required.</p>
+
+    <section class="related" aria-label="Related guides">
+      <h3>More Local-First Guides</h3>
+      <ul>
+        <li><a href="https://kingdombuilder1234.github.io/solo-toolkit/blog/pdf2md-workflow.html">A Practical Workflow for Converting Client PDFs to Markdown</a></li>
+        <li><a href="https://kingdombuilder1234.github.io/solo-toolkit/blog/quote-margin-guide.html">A Calm Guide to Freelance Quote, Margin, and Tax Math</a></li>
+      </ul>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <p>Solo Toolkit · 100% static browser utilities · Zero external trackers, scripts, or uploads.<br>Informational tools only — no contract generation, not tax or legal advice.</p>
+</footer>
+</body>
+</html>

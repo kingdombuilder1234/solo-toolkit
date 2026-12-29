@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freelance Quote, Margin &amp; VAT/3.3% Math Guide (Local Browser Tool) — Solo Toolkit</title>
+<meta name="description" content="Avoid undercharging on solo projects by separating supply price, VAT, withholding, costs, and true margin. Includes a zero-server browser calculator workflow and honest limitations.">
+<meta name="keywords" content="freelance quote calculator, margin vs markup, vat 10 percent calculator, 3.3 percent withholding tax math, offline quote calculator">
+<link rel="canonical" href="https://kingdombuilder1234.github.io/solo-toolkit/blog/quote-margin-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A Calm Guide to Freelance Quote, Margin, and Tax Math (Without Exposing Client Rates)">
+<meta property="og:description" content="Avoid undercharging on solo projects by separating supply price, VAT, withholding, costs, and true margin using a zero-server local browser tool.">
+<meta property="og:url" content="https://kingdombuilder1234.github.io/solo-toolkit/blog/quote-margin-guide.html">
+<meta property="og:site_name" content="Solo Toolkit">
+<meta property="og:image" content="https://kingdombuilder1234.github.io/solo-toolkit/assets/og-banner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="Solo Toolkit — Zero-Upload Local Browser Tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Freelance Quote, Margin &amp; VAT/3.3% Math Guide">
+<meta name="twitter:description" content="Separate supply price, tax, direct cost, and true margin privately inside your browser.">
+<meta name="twitter:image" content="https://kingdombuilder1234.github.io/solo-toolkit/assets/og-banner.png">
+<style>
+  :root{--bg:#f8fafc;--surface:#ffffff;--ink:#0f172a;--body:#1e293b;--muted:#475569;--line:#e2e8f0;--accent:#1d4ed8;--accent-dark:#1e40af;--accent-soft:#eff6ff;--accent-bd:#bfdbfe;--teal:#0f766e}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--body);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16.5px;line-height:1.72;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px}
+  a:hover{color:var(--ink)}
+  .nav{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+  .nav-inner{max-width:860px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{font-weight:800;font-size:15.5px;color:var(--ink);text-decoration:none;letter-spacing:-0.02em}
+  .nav-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;font-weight:600}
+  .nav-links a{text-decoration:none;color:var(--muted)}
+  .nav-links a:hover{color:var(--accent-dark)}
+  .wrap{max-width:760px;margin:0 auto;padding:34px 20px 64px}
+  article{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:38px 40px;box-shadow:0 1px 3px rgba(15,23,42,0.04)}
+  .kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--accent-dark);background:var(--accent-soft);border:1px solid var(--accent-bd);padding:3px 10px;border-radius:999px;margin-bottom:14px}
+  h1{font-size:30px;line-height:1.25;letter-spacing:-0.025em;color:var(--ink);margin:0 0 12px}
+  .meta{font-size:13.5px;color:var(--muted);margin:0 0 24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  h2{font-size:21px;line-height:1.35;color:var(--ink);margin:32px 0 12px;padding-top:6px;letter-spacing:-0.015em}
+  p{margin:0 0 15px}
+  ul,ol{margin:0 0 18px;padding-left:22px}
+  li{margin-bottom:8px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:0.9em;background:#f1f5f9;padding:2px 6px;border-radius:4px;color:var(--ink)}
+  .cta-box{margin:28px 0;padding:20px 22px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-bd)}
+  .cta-box h3{margin:0 0 6px;font-size:17px;color:var(--ink)}
+  .cta-box p{margin:0 0 14px;font-size:14.5px;color:var(--body)}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--accent);background:var(--accent);color:#fff}
+  .btn:hover{background:var(--accent-dark);color:#fff}
+  .btn.alt{background:#fff;color:var(--ink);border-color:#cbd5e1}
+  .btn.alt:hover{background:#f1f5f9;color:var(--ink)}
+  .limits{margin:28px 0 18px;padding:18px 20px;border-radius:10px;background:#f8fafc;border:1px solid var(--line);border-left:4px solid var(--teal)}
+  .limits h2{margin:0 0 10px;padding:0;font-size:17px}
+  .limits ul{margin:0}
+  .related{margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
+  .related h3{margin:0 0 10px;font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em}
+  .related ul{margin:0;padding-left:18px}
+  footer{max-width:760px;margin:20px auto 0;padding:0 20px;font-size:13px;color:var(--muted);text-align:center;line-height:1.6}
+  @media (max-width:640px){
+    .wrap{padding:18px 12px 48px}
+    article{padding:24px 18px;border-radius:10px}
+    h1{font-size:23px}
+    h2{font-size:19px}
+    .btn{width:100%;text-align:center}
+  }
+  @media print{
+    .nav,.btn-row{display:none!important}
+    body{background:#fff}
+    article{border:none;box-shadow:none;padding:0}
+  }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Primary navigation">
+  <div class="nav-inner">
+    <a class="brand" href="https://kingdombuilder1234.github.io/solo-toolkit/">Solo Toolkit</a>
+    <div class="nav-links">
+      <a href="https://kingdombuilder1234.github.io/solo-toolkit/pdf2md/">PDF → MD</a>
+      <a href="https://kingdombuilder1234.github.io/solo-toolkit/taxquote/">VAT / 3.3% Calc</a>
+      <a href="https://ssenlc.gumroad.com/l/solo-builder-bundle">2-Tool Bundle ($39)</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <article>
+    <span class="kicker">Pricing &amp; Margin Guide</span>
+    <h1>A Calm Guide to Freelance Quote, Margin, and Tax Math (Without Exposing Client Rates)</h1>
+    <p class="meta">Zero-server arithmetic · Margin vs. Markup · VAT 10% &amp; 3.3% withholding reference</p>
+
+    <p>One of the easiest ways for a solo freelancer or micro-agency to lose money on a project has nothing to do with delivering bad work. It happens quietly during quoting — when supply price, VAT, withholding tax, discounts, and direct project costs all get blended together inside a rushed email.</p>
+
+    <p>For example, quoting a "flat total" without checking whether tax is included or added on top can shave ten percent off your margin immediately. Forgetting a 3.3% withholding deduction changes how much actually lands in your bank account on payday. And throwing a quick 15% discount on top of a tight budget can push a project below break-even without anyone noticing until the work is done.</p>
+
+    <p>This guide covers a practical, repeatable checklist for verifying your quote numbers <strong>before</strong> you hit Send — and how to run those checks strictly locally in your browser without pasting client rates into ad-heavy online calculators.</p>
+
+    <h2>1. Always Separate Four Distinct Numbers</h2>
+    <p>Before writing a client-facing quote, separate your internal math into four clear lines:</p>
+    <ol>
+      <li><strong>Supply price (pre-tax):</strong> The actual fee for your scope of work before VAT or withholding is calculated.</li>
+      <li><strong>Tax treatment:</strong> Whether VAT (such as 10% exclusive vs. inclusive) is added on top, or whether a withholding rate (such as 3.3%) is deducted from the payout.</li>
+      <li><strong>Direct project costs:</strong> Subcontractors, stock assets, paid APIs, software tied strictly to this project, or travel.</li>
+      <li><strong>Target margin and break-even point (BEP):</strong> How much remains after direct costs and discounts — and the minimum fee required simply to avoid losing money on out-of-pocket expenses and your baseline time.</li>
+    </ol>
+    <p>Keeping those four lines visually separated eliminates most accidental underquoting.</p>
+
+    <h2>2. Quick Mental Check: Margin vs. Markup</h2>
+    <p>Even experienced solo builders occasionally mix up margin and markup:</p>
+    <ul>
+      <li><strong>Markup</strong> is calculated as a percentage <em>above cost</em>. If your cost is 1,000 and you add a 50% markup, the price is 1,500.</li>
+      <li><strong>Margin</strong> is calculated as a percentage <em>of the final selling price</em>. On that same 1,500 sale with 1,000 cost, your profit is 500 — which is a <strong>33.3% margin</strong>, not 50%.</li>
+    </ul>
+    <p>When you offer a discount off a quoted price, it comes straight out of your margin. Checking the exact cost ratio and net margin <em>after</em> any discount prevents generous "relationship discounts" from erasing your profit.</p>
+
+    <h2>3. Running VAT 10% and 3.3% Withholding Checks Locally</h2>
+    <p>If you just need a fast arithmetic sanity check without opening a heavy spreadsheet or feeding your client pricing to a tracker-filled website, you can use the free local calculator at <a href="https://kingdombuilder1234.github.io/solo-toolkit/taxquote/">solo-toolkit/taxquote/</a>.</p>
+    <ol>
+      <li>Open the page and (if you want to verify privacy) press <code>F12</code> → <strong>Network</strong> tab to confirm <strong>0 outgoing requests</strong> after load.</li>
+      <li>Enter your draft figure and toggle <strong>VAT 10% exclusive vs. inclusive</strong> so you see both the pre-tax supply price and the tax-included total clearly.</li>
+      <li>Check the <strong>3.3% withholding</strong> line when estimating expected net payout.</li>
+      <li>Confirm those figures match what you intend to write in your invoice or proposal email.</li>
+    </ol>
+    <p>Because the page runs strictly in plain local JavaScript with no login and no analytics beacons, your client rates never leave your browser.</p>
+
+    <div class="cta-box">
+      <h3>Ready for Multi-Item Quotes &amp; Cost-Hidden Printouts?</h3>
+      <p>Start free with the quick VAT/3.3% calculator, or upgrade once to a standalone single-HTML workspace with itemized discounts, margin, BEP, and cost-hidden A4 printouts.</p>
+      <div class="btn-row">
+        <a class="btn" href="https://ssenlc.gumroad.com/l/quote-margin-calculator">Quote Calculator ($19)</a>
+        <a class="btn alt" href="https://ssenlc.gumroad.com/l/solo-builder-bundle">2-Tool Bundle ($39)</a>
+        <a class="btn alt" href="https://kingdombuilder1234.github.io/solo-toolkit/taxquote/">Free VAT/3.3% Tool</a>
+      </div>
+    </div>
+
+    <h2>4. When to Move From Quick Math to a Cost-Hidden Quote Sheet</h2>
+    <p>A quick VAT/withholding check works great for simple single-item jobs. Once a project grows to multiple deliverables, discounts, and subcontractor costs, you typically need one extra safeguard: <strong>separating your internal cost sheet from the client-facing print view</strong>.</p>
+    <p>Showing your client a clean itemized quote without accidentally exposing internal cost rates or margin percentages saves awkward conversations. That is the exact gap covered by the standalone offline editions on Gumroad (one-time downloads, zero subscriptions, still 100% local in a single HTML file):</p>
+    <ul>
+      <li><a href="https://ssenlc.gumroad.com/l/quote-margin-calculator"><strong>Offline Quote &amp; Margin Calculator ($19, one-time):</strong></a> Itemized quotes, discounts, VAT/tax, withholding, cost ratio, margin rate, BEP checks, and a cost-hidden printable view.</li>
+      <li><a href="https://ssenlc.gumroad.com/l/localprompt-pdf-md-vault"><strong>LocalPrompt + PDF→MD Vault ($29, one-time):</strong></a> Local PDF-to-Markdown conversion and offline prompt vault.</li>
+      <li><a href="https://ssenlc.gumroad.com/l/solo-builder-bundle"><strong>2-Tool Solo Builder Bundle ($39, one-time):</strong></a> Both tools together.</li>
+    </ul>
+    <p>You can always start with the free hub first at <a href="https://kingdombuilder1234.github.io/solo-toolkit/">kingdombuilder1234.github.io/solo-toolkit/</a> and upgrade only if you run multi-item quotes regularly.</p>
+
+    <div class="limits">
+      <h2>Honest Limitations and Disclaimers</h2>
+      <ul>
+        <li><strong>Arithmetic reference only:</strong> It helps you double-check numbers faster, nothing more.</li>
+        <li><strong>No automated contract generation:</strong> It does not draft legal agreements, terms of service, or statements of work.</li>
+        <li><strong>No cloud sync or server backup:</strong> Your inputs stay inside your browser session/local device rather than on a hosted account.</li>
+        <li><strong>Not tax, accounting, or legal advice:</strong> Tax rules, filing requirements, and withholding eligibility vary by jurisdiction and business classification. Always confirm official filings and invoices with a qualified accountant, tax professional, or relevant authority.</li>
+        <li><strong>PDF companion tool limits:</strong> If you also use the PDF → Markdown extractor on the same hub, remember it supports <strong>text-based PDF, TXT, and MD files up to 20 MB only</strong> — no OCR for scanned image PDFs and no encrypted/password-protected PDFs.</li>
+      </ul>
+    </div>
+
+    <p>Good quoting is rarely about clever sales tactics. Most of the time, it simply comes down to checking four clean numbers — supply price, tax treatment, direct cost, and net margin — calmly and privately before you send the email.</p>
+
+    <section class="related" aria-label="Related guides">
+      <h3>More Local-First Guides</h3>
+      <ul>
+        <li><a href="https://kingdombuilder1234.github.io/solo-toolkit/blog/pdf2md-workflow.html">A Practical Workflow for Converting Client PDFs to Markdown</a></li>
+        <li><a href="https://kingdombuilder1234.github.io/solo-toolkit/blog/offline-ai-privacy.html">Local-First Privacy for Solo AI Work: A Practical Checklist</a></li>
+        <li><a href="https://kingdombuilder1234.github.io/solo-toolkit/">Back to Solo Toolkit Free Web Hub</a></li>
+      </ul>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <p>Solo Toolkit · 100% static browser utilities · Zero external trackers, scripts, or uploads.<br>Informational tools only — no contract generation, not tax or legal advice.</p>
+</footer>
+</body>
+</html>
