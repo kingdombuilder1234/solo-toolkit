@@ -3,14 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SoloToolkit FreeHub — Offline PDF→MD &amp; VAT/Tax Quick Tools</title>
-<meta name="description" content="Free offline single-file browser utilities for solo builders and freelancers: local text-PDF to Markdown converter and quick VAT 10% / 3.3% withholding calculator. 0 server uploads.">
+<title>Solo Toolkit — Zero-Server Local PDF-to-MD &amp; VAT/3.3% Quote Tools</title>
+<meta name="description" content="Free browser-based local tools that run with zero outgoing network requests. Convert text PDFs (up to 20 MB) to Markdown and check VAT 10% &amp; 3.3% withholding math without uploading files. No login, no external JS.">
+<link rel="canonical" href="https://kingdombuilder1234.github.io/solo-toolkit/">
+
 <meta property="og:type" content="website">
-<meta property="og:title" content="SoloToolkit FreeHub — 0-Upload Offline Web Utilities">
-<meta property="og:description" content="Free offline text-PDF to Markdown converter and VAT 10% / 3.3% withholding calculator. Zero server uploads, zero external libraries.">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="SoloToolkit FreeHub">
-<meta name="twitter:description" content="Free offline utilities for solo builders &amp; freelancers.">
+<meta property="og:site_name" content="Solo Toolkit">
+<meta property="og:title" content="Solo Toolkit — Zero-Server Local PDF-to-MD &amp; Quote Math">
+<meta property="og:description" content="Free single-HTML utilities that stay 100% inside your browser. Verify 0 network requests in DevTools. Text PDFs/TXT/MD up to 20 MB only (no OCR, no encrypted PDFs, not tax/legal advice).">
+<meta property="og:url" content="https://kingdombuilder1234.github.io/solo-toolkit/">
+<meta property="og:image" content="https://kingdombuilder1234.github.io/solo-toolkit/assets/og-banner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="Solo Toolkit — 2 Free Offline Browser Tools (Zero Uploads)">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Solo Toolkit — Zero-Server Local Web Tools">
+<meta name="twitter:description" content="Convert text PDFs to Markdown and run quick VAT 10% &amp; 3.3% math locally with 0 outgoing requests.">
+<meta name="twitter:image" content="https://kingdombuilder1234.github.io/solo-toolkit/assets/og-banner.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Do these tools upload my files or pricing numbers to a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Both free web tools run 100% locally in plain JavaScript inside your browser with zero backend, zero login, and zero outgoing network requests after load. You can verify this in DevTools Network tab."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What PDF files are supported?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Text-based PDFs, TXT, and MD files up to 20 MB are supported. Scanned image PDFs (no OCR) and encrypted or password-protected PDFs are not supported."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the calculator generate contracts or provide tax advice?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The calculator performs quick arithmetic checks only. It does not generate contracts, does not sync data to a server, and is not tax or legal advice."
+      }
+    }
+  ]
+}
+</script>
 <style>
   :root {
     --bg: #f8fafc;
@@ -60,6 +101,8 @@
   .limit-box ul { margin: 0; padding-left: 18px; }
   footer { border-top: 1px solid var(--border); background: var(--surface); padding: 18px 20px; font-size: 12px; color: var(--ink-muted); }
   .foot-inner { max-width: 1040px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .faq-list { display: grid; gap: 12px; margin: 14px 0 30px; }
+  .faq-list .card h3 { font-size: 15.5px; }
 </style>
 </head>
 <body>
@@ -76,6 +119,10 @@
     <h1>Offline single-file tools for solo builders &amp; freelancers</h1>
     <p>Try our two free browser-only utilities below. Every calculation and conversion runs locally on your device with zero external requests.</p>
   </header>
+
+  <div style="text-align:center;margin:6px 0 6px;">
+    <img src="assets/privacy-badge.png" alt="Zero Uploads · 100% Local Browser" style="max-width:420px;width:100%;height:auto;border-radius:12px;">
+  </div>
 
   <section class="grid-2" aria-label="Free tools">
     <article class="card">
@@ -129,12 +176,28 @@
       <li>Always verify figures against your local rules and test CSV/layout display on your own Excel version and mobile device.</li>
     </ul>
   </section>
+
+  <section class="faq-list" aria-label="Frequently asked questions">
+    <h2 class="sec-title">Frequently Asked Questions</h2>
+    <article class="card">
+      <h3>Do these tools upload my files or pricing numbers to a server?</h3>
+      <p>No. Both free web tools run 100% locally in plain JavaScript inside your browser with zero backend, zero login, and zero outgoing network requests after load. You can verify this in DevTools Network tab.</p>
+    </article>
+    <article class="card">
+      <h3>What PDF files are supported?</h3>
+      <p>Text-based PDFs, TXT, and MD files up to 20 MB are supported. Scanned image PDFs (no OCR) and encrypted or password-protected PDFs are not supported.</p>
+    </article>
+    <article class="card">
+      <h3>Does the calculator generate contracts or provide tax advice?</h3>
+      <p>No. The calculator performs quick arithmetic checks only. It does not generate contracts, does not sync data to a server, and is not tax or legal advice.</p>
+    </article>
+  </section>
 </main>
 
 <footer>
   <div class="foot-inner">
     <span>SoloToolkit FreeHub · Static HTML (0 External Dependencies)</span>
-    <span>All links pointing to checkout use placeholder until launch approval.</span>
+    <span>Checkout runs on Gumroad · One-time payment, no subscription.</span>
   </div>
 </footer>
 </body>

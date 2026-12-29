@@ -3,8 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>간단 부가세 10% · 원천징수 3.3% 계산기 — SoloToolkit</title>
-<meta name="description" content="설치·로그인·외부 전송 없이 브라우저에서 바로 계산하는 부가세 10%(별도/포함) 및 원천징수 3.3% 간단 계산기.">
+<title>무료 부가세 10% · 원천징수 3.3% 로컬 계산기 (서버 전송 0) — SoloToolkit</title>
+<meta name="description" content="설치·로그인·외부 전송 없이 브라우저에서 바로 계산하는 무료 부가세 10%(별도·포함) 및 원천징수 3.3% 간단 계산기. 단순 산술 점검용이며 계약서 생성·세무 자문이 아닙니다.">
+<link rel="canonical" href="https://kingdombuilder1234.github.io/solo-toolkit/taxquote/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Solo Toolkit">
+<meta property="og:title" content="로컬 부가세 10% · 원천징수 3.3% 계산기 (Zero Server)">
+<meta property="og:description" content="브라우저 로컬 JavaScript로 빠르게 견적 산술 계산 — 네트워크 요청 0건. 세무·법률 자문 아니며 계약서 자동 생성 없음.">
+<meta property="og:url" content="https://kingdombuilder1234.github.io/solo-toolkit/taxquote/">
+<meta property="og:image" content="https://kingdombuilder1234.github.io/solo-toolkit/assets/og-banner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="Solo Toolkit — 2 Free Offline Browser Tools (Zero Uploads)">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="서버 없는 부가세 10% · 3.3% 계산기">
+<meta name="twitter:description" content="공급가액·부가세 10%·원천징수 3.3%를 추적 없이 로컬에서 확인.">
+<meta name="twitter:image" content="https://kingdombuilder1234.github.io/solo-toolkit/assets/og-banner.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "이 계산기는 계약서를 만들거나 세금 신고를 도와주나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아니요. 로컬 산술 계산을 빠르게 점검하는 용도일 뿐입니다. 계약서를 생성하지 않고 견적을 서버에 저장하지 않으며 세무·법률 자문이 아닙니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "계산할 때 거래처 단가가 어디로 전송되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아니요. 모든 계산은 외부 스크립트·로그인·외부 네트워크 요청 없이 브라우저 안에서만 실행됩니다."
+      }
+    }
+  ]
+}
+</script>
 <style>
   :root {
     --bg: #f6f7f9;
@@ -107,6 +146,12 @@
       <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:3px;">전체 버전 Quote &amp; Margin Calculator ($19) 또는 2-Tool Bundle ($39 / KR 49,000원)</div>
     </div>
     <a class="btn btn-primary" href="https://ssenlc.gumroad.com/l/quote-margin-calculator">전체 버전 안내 →</a>
+  </section>
+
+  <section class="card" aria-label="자주 묻는 질문">
+    <strong style="font-size:14.5px;display:block;margin-bottom:8px;">자주 묻는 질문</strong>
+    <p style="margin:0 0 10px;font-size:13px;color:var(--ink-secondary);"><strong style="color:var(--ink);">이 계산기는 계약서를 만들거나 세금 신고를 도와주나요?</strong><br>아니요. 로컬 산술 계산을 빠르게 점검하는 용도일 뿐입니다. 계약서를 생성하지 않고 견적을 서버에 저장하지 않으며 세무·법률 자문이 아닙니다.</p>
+    <p style="margin:0;font-size:13px;color:var(--ink-secondary);"><strong style="color:var(--ink);">계산할 때 거래처 단가가 어디로 전송되나요?</strong><br>아니요. 모든 계산은 외부 스크립트·로그인·외부 네트워크 요청 없이 브라우저 안에서만 실행됩니다.</p>
   </section>
 </main>
 

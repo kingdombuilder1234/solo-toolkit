@@ -1,22 +1,33 @@
-# SoloToolkit FreeHub — 3-Minute GitHub Pages Deployment Guide
+# SoloToolkit FreeHub — Static Site on GitHub Pages
 
-A zero-dependency static HTML hub offering two free offline utilities (`pdf2md/`, `taxquote/`).
-*(Note: This package contains deployment files only — no external deployment has been executed.)*
+A zero-dependency static HTML hub offering two free offline utilities (`pdf2md/`, `taxquote/`), plus two one-time Gumroad editions.
+
+- Live site: https://kingdombuilder1234.github.io/solo-toolkit/
+- Repository: https://github.com/kingdombuilder1234/solo-toolkit (`main` branch, GitHub Pages from `/` root)
 
 ## Included Files
-- `index.html`: Integrated landing hub (tool cards + single/bundle pricing overview)
+- `index.html`: Landing hub (tool cards, pricing overview, visible FAQ + `FAQPage` JSON-LD, `Zero Uploads` trust badge)
 - `pdf2md/index.html`: Free local text-PDF / TXT / MD → Markdown converter
-- `taxquote/index.html`: Simple VAT 10% (exclusive/inclusive) & 3.3% withholding calculator
-- `robots.txt` & `sitemap.xml`: SEO crawl files (replace `YOUR-GITHUB-USER` placeholder)
-- `README.md`: This deployment guide
+- `taxquote/index.html`: Free VAT 10% (exclusive/inclusive) & 3.3% withholding calculator
+- `assets/privacy-badge.png`: "Zero Uploads · 100% Local Browser" trust badge shown on the hub (800×400)
+- `assets/og-banner.png`: Open Graph / Twitter share image for all pages (1200×675)
+- `robots.txt` & `sitemap.xml`: SEO crawl files (already point to `kingdombuilder1234.github.io/solo-toolkit/`)
+- `README.md`: This guide
 
-## 3-Minute Setup on GitHub Pages
-1. Create a new **Public** GitHub repository named `solotoolkit`.
-2. Upload the contents of this ZIP keeping the folder structure (`index.html`, `pdf2md/`, `taxquote/`, `robots.txt`, `sitemap.xml`, `README.md`).
-3. Replace `YOUR-GITHUB-USER` in `robots.txt` and `sitemap.xml` with your GitHub username.
-4. *(Done)* Live Gumroad checkout URLs are connected in `index.html`, `pdf2md/index.html`, and `taxquote/index.html`.
-5. Open **Settings → Pages**, set Source to **Deploy from a branch** → **`main` / `/ (root)`**, and click **Save**.
-6. Wait 1–2 minutes and verify `https://YOUR-GITHUB-USER.github.io/solotoolkit/` opens with 0 console/network errors.
+## Deployment Status (Done)
+1. Public GitHub repository `kingdombuilder1234/solo-toolkit` created.
+2. Site files uploaded with folder structure (`index.html`, `pdf2md/`, `taxquote/`, `assets/`, `robots.txt`, `sitemap.xml`).
+3. `robots.txt` and `sitemap.xml` point to `https://kingdombuilder1234.github.io/solo-toolkit/`.
+4. Live Gumroad checkout URLs connected in `index.html`, `pdf2md/index.html`, and `taxquote/index.html`:
+   - https://ssenlc.gumroad.com/l/localprompt-pdf-md-vault
+   - https://ssenlc.gumroad.com/l/quote-margin-calculator
+   - https://ssenlc.gumroad.com/l/solo-builder-bundle
+5. **Settings → Pages** set to **Deploy from a branch** → **`main` / `/ (root)`**.
+6. Verify https://kingdombuilder1234.github.io/solo-toolkit/ opens with 0 console/network errors.
+
+## SEO & Sharing Notes
+- Each page has its own `<title>`, meta description, canonical URL, Open Graph tags (`og:image` → `assets/og-banner.png`), Twitter `summary_large_image` card, and `FAQPage` JSON-LD.
+- After changing the share banner, update the `og:image` URL version if a platform shows a cached preview.
 
 ## Honest Scope Notes
 - `pdf2md/`: Local **text-based PDF + TXT / MD only** (no OCR for scanned PDFs, no encrypted PDFs, 20 MB cap).
