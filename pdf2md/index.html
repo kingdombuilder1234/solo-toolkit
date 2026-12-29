@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalPrompt + PDF→MD Lite (Free Offline Single-File Converter)</title>
+<meta name="description" content="Free offline single-file HTML converter for text-based PDF, TXT, and MD to clean Markdown. 0 server uploads, 0 external libraries.">
+<meta name="keywords" content="offline pdf to markdown, local pdf converter, no upload markdown tool, free prompt vault lite, 오프라인 PDF 마크다운 변환기">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --ink: #0f172a;
+    --ink-secondary: #334155;
+    --ink-muted: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --accent: #0f766e;
+    --accent-hover: #0d9488;
+    --accent-soft: #f0fdfa;
+    --accent-border: #99f6e4;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --warn-ink: #92400e;
+    --pro-bg: #eff6ff;
+    --pro-border: #bfdbfe;
+    --pro-ink: #1e40af;
+    --radius: 10px;
+    --radius-sm: 7px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.16);
+    --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.55; }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+  .shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Header */
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+  .topbar-inner { max-width: 1200px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .brand-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .trust-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+
+  .lang-switch { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 999px; overflow: hidden; background: var(--bg); }
+  .lang-btn { border: none; background: transparent; padding: 4px 10px; font-size: 11.5px; font-weight: 700; color: var(--ink-muted); cursor: pointer; }
+  .lang-btn.active { background: var(--ink); color: #fff; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background-color 0.14s ease, transform 0.06s ease; white-space: nowrap; }
+  .btn:hover { background: var(--surface-subtle); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-pro { background: var(--pro-bg); border-color: var(--pro-border); color: var(--pro-ink); }
+  .btn-pro:hover { background: #dbeafe; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+  /* Main */
+  .main { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 18px 20px 32px; }
+  .grid { display: grid; grid-template-columns: 370px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .panel-title { margin: 0; font-size: 14.5px; font-weight: 800; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+  /* Dropzone */
+  .dropzone { border: 2px dashed var(--border-strong); border-radius: var(--radius); padding: 26px 16px; text-align: center; background: #fafbfc; cursor: pointer; transition: border-color 0.14s ease, background-color 0.14s ease; }
+  .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+  .dropzone strong { display: block; font-size: 13.5px; margin-top: 8px; color: var(--ink); }
+  .dropzone span { display: block; font-size: 11.5px; color: var(--ink-muted); margin-top: 4px; }
+
+  .option-check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-secondary); cursor: pointer; }
+
+  /* Pro Feature Bar */
+  .pro-box { border: 1px solid var(--pro-border); background: #f8fbff; border-radius: var(--radius-sm); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .pro-label { font-size: 11.5px; font-weight: 800; color: var(--pro-ink); display: flex; align-items: center; justify-content: space-between; }
+  .pro-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Stats & Diag */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
+  .stat-k { font-size: 11px; color: var(--ink-muted); font-weight: 600; }
+  .stat-v { font-size: 14px; font-weight: 800; margin-top: 2px; }
+  .diag { font-size: 12px; color: var(--ink-secondary); background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; white-space: pre-wrap; line-height: 1.5; }
+
+  /* Honest Limitations */
+  .limit-box { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: var(--radius-sm); padding: 12px 13px; color: var(--warn-ink); font-size: 12px; line-height: 1.55; }
+  .limit-box h4 { margin: 0 0 6px; font-size: 12.5px; font-weight: 800; }
+  .limit-box ul { margin: 0; padding-left: 16px; }
+  .limit-box li + li { margin-top: 3px; }
+
+  .md-out { width: 100%; min-height: 490px; font-family: var(--mono); font-size: 12.5px; line-height: 1.65; padding: 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); resize: vertical; background: var(--surface); }
+  .help { font-size: 11.5px; color: var(--ink-muted); }
+
+  /* Footer */
+  .footer { border-top: 1px solid var(--border); background: var(--surface); padding: 12px 20px; font-size: 11.5px; color: var(--ink-muted); }
+  .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  /* Upgrade Modal */
+  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal { width: 100%; max-width: 500px; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; box-shadow: var(--shadow-lg); overflow: hidden; }
+  .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { margin: 0; font-size: 16px; font-weight: 800; }
+  .modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; color: var(--ink-secondary); }
+  .price-banner { background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 9px; padding: 12px 14px; color: var(--ink); }
+  .price-banner strong { font-size: 16px; color: var(--accent); display: block; margin-bottom: 4px; }
+  .modal-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+  .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); background: #fafbfc; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+  .toast { position: fixed; right: 18px; bottom: 18px; background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; display: none; z-index: 200; }
+  .toast.show { display: block; }
+  .toast.error { background: #991b1b; }
+  .toast.success { background: #0f766e; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+  [data-lang="kr"] { display: none; }
+  body.lang-kr [data-lang="en"] { display: none; }
+  body.lang-kr [data-lang="kr"] { display: inline; }
+  body.lang-kr div[data-lang="kr"], body.lang-kr h4[data-lang="kr"], body.lang-kr ul[data-lang="kr"], body.lang-kr p[data-lang="kr"] { display: block; }
+  div[data-lang="en"], h4[data-lang="en"], ul[data-lang="en"], p[data-lang="en"] { display: block; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+        </span>
+        <div>
+          <h1 class="brand-title">LocalPrompt + PDF→MD Lite</h1>
+          <div class="brand-sub" data-lang="en">Free single-file converter for text-based PDF, TXT &amp; MD → clean Markdown</div>
+          <div class="brand-sub" data-lang="kr">바로워크 무료 라이트 체험판 — 단일 텍스트 PDF·TXT·MD → Markdown 로컬 변환기</div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <a href="../index.html" style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:none;border:1px solid #99f6e4;background:#f0fdfa;padding:4px 10px;border-radius:999px;white-space:nowrap;">← SoloToolkit Hub</a>
+        <span class="trust-badge" id="trustBadge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          <span data-lang="en">Server Uploads: 0 · External Libs: 0</span>
+          <span data-lang="kr">외부 전송 0건 · 외부 라이브러리 0건</span>
+        </span>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="btnLangEn">EN</button>
+          <button type="button" class="lang-btn" id="btnLangKr">KR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="grid">
+      <aside class="panel">
+        <h2 class="panel-title">
+          <span data-lang="en">Convert 1 Local File (Free)</span>
+          <span data-lang="kr">로컬 파일 1개 무료 변환</span>
+        </h2>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Select file to convert">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;display:block;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <strong data-lang="en">Drop 1 file here or click to browse</strong>
+          <strong data-lang="kr">파일 1개를 끌어놓거나 클릭해서 선택</strong>
+          <span data-lang="en">Free Lite: 1 file at a time (text PDF · TXT · MD, max 20 MB)</span>
+          <span data-lang="kr">무료 라이트: 1개씩 변환 (텍스트 PDF·TXT·MD, 최대 20MB)</span>
+          <input type="file" id="fileInput" multiple accept=".pdf,.txt,.md,.markdown,text/plain,text/markdown,application/pdf" class="sr-only">
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <label class="option-check">
+            <input type="checkbox" id="optHeadings" checked>
+            <span data-lang="en">Format short numbered/bracketed lines as headings</span>
+            <span data-lang="kr">짧은 번호·대괄호 줄을 Markdown 헤딩으로 정리</span>
+          </label>
+          <label class="option-check">
+            <input type="checkbox" id="optBullets" checked>
+            <span data-lang="en">Normalize bullets (•, ▪, ·) to "- " lists</span>
+            <span data-lang="kr">글머리 기호(•, ▪, ·)를 "- " 목록으로 통일</span>
+          </label>
+          <label class="option-check">
+            <input type="checkbox" id="optTrim" checked>
+            <span data-lang="en">Collapse excessive blank lines</span>
+            <span data-lang="kr">연속 빈 줄을 1줄로 정리</span>
+          </label>
+        </div>
+
+        <div class="pro-box">
+          <div class="pro-label">
+            <span data-lang="en">Full Edition Workflows</span>
+            <span data-lang="kr">정식 풀버전 확장 기능</span>
+            <span data-lang="en">$29 LTD</span>
+            <span data-lang="kr">1회 결제</span>
+          </div>
+          <div class="pro-btns">
+            <button type="button" class="btn btn-pro btn-sm" id="btnChunk4k">Smart Chunk 4K</button>
+            <button type="button" class="btn btn-pro btn-sm" id="btnChunk8k">8K</button>
+            <button type="button" class="btn btn-pro btn-sm" id="btnChunk16k">16K</button>
+            <button type="button" class="btn btn-pro btn-sm" id="btnVaultPro">
+              <span data-lang="en">Unlimited Prompt Vault</span>
+              <span data-lang="kr">무제한 Prompt Vault</span>
+            </button>
+            <button type="button" class="btn btn-pro btn-sm" id="btnBatchZip">
+              <span data-lang="en">Batch ZIP Export</span>
+              <span data-lang="kr">일괄 ZIP 내보내기</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-k" data-lang="en">Chars</div>
+            <div class="stat-k" data-lang="kr">글자 수</div>
+            <div class="stat-v" id="statChars">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-k" data-lang="en">Words</div>
+            <div class="stat-k" data-lang="kr">단어 수</div>
+            <div class="stat-v" id="statWords">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-k" data-lang="en">Lines</div>
+            <div class="stat-k" data-lang="kr">줄 수</div>
+            <div class="stat-v" id="statLines">0</div>
+          </div>
+        </div>
+
+        <div class="diag" id="diagBox">Ready. Drop 1 local text PDF, TXT, or MD file — 0 network requests.</div>
+
+        <div class="limit-box">
+          <h4 data-lang="en">Supported Formats &amp; Honest Limitations</h4>
+          <h4 data-lang="kr">지원 범위 및 기술 한계 (정직 고지)</h4>
+          <ul data-lang="en">
+            <li>Supports <strong>local text-based PDF + TXT / MD only</strong>.</li>
+            <li><strong>Scanned image PDFs (no OCR)</strong> are not supported.</li>
+            <li><strong>Encrypted/password-protected or special-compression PDFs</strong> may fail or extract partial text only.</li>
+            <li><strong>Files over 20 MB</strong> are blocked for browser stability.</li>
+          </ul>
+          <ul data-lang="kr">
+            <li><strong>로컬 텍스트 PDF + TXT / MD만 지원</strong>합니다.</li>
+            <li><strong>스캔 이미지 PDF(OCR 미지원)</strong>는 추출할 수 없습니다.</li>
+            <li><strong>암호화·특수 압축·커스텀 폰트 PDF</strong>는 실패하거나 일부만 추출될 수 있습니다.</li>
+            <li><strong>20MB 초과 파일</strong>은 브라우저 보호를 위해 변환할 수 없습니다.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <div class="row-between">
+          <div>
+            <h2 class="panel-title">
+              <span data-lang="en">Markdown Output</span>
+              <span data-lang="kr">변환 결과 (Markdown)</span>
+            </h2>
+            <div class="help" id="fileMeta">No file loaded yet.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnCopyMd">
+              <span data-lang="en">Copy Markdown</span>
+              <span data-lang="kr">Markdown 복사</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnDownloadMd">
+              <span data-lang="en">Download .md</span>
+              <span data-lang="kr">.md 다운로드</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="btnClearMd">
+              <span data-lang="en">Clear</span>
+              <span data-lang="kr">비우기</span>
+            </button>
+          </div>
+        </div>
+        <textarea class="md-out" id="mdOutput" placeholder="Converted Markdown appears here. You can also paste raw text to clean up."></textarea>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span data-lang="en">LocalPrompt + PDF→MD Lite (Free SEO Edition) · Full LTD: $29 (Anchor $59)</span>
+      <span data-lang="kr">바로워크 LocalPrompt + PDF→MD Lite (무료 체험판) · 정식 번들 19,000 / 39,000원</span>
+      <span>Server Uploads: 0 · External Libraries: 0</span>
+    </div>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="upgradeModal" role="dialog" aria-modal="true" aria-labelledby="upgradeTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title" id="upgradeTitle">Upgrade to Full LocalPrompt + PDF→MD Vault</h3>
+      <button type="button" class="btn btn-sm" id="btnCloseModal">Close</button>
+    </div>
+    <div class="modal-body">
+      <p id="upgradeReason" style="margin:0;font-weight:700;color:var(--ink);"></p>
+      <div class="price-banner">
+        <strong>정가 $59 → 런칭 한정 $29 LTD (국내 크몽 바로워크 19,000 / 39,000원)</strong>
+        <span data-lang="en">One-time payment. Still 100% offline with zero server uploads and zero external libraries.</span>
+        <span data-lang="kr">1회 결제 평생 소장. 정식 버전도 외부 서버 전송 0건·외부 라이브러리 0건 원칙 그대로 유지됩니다.</span>
+      </div>
+      <ul class="modal-list">
+        <li><span data-lang="en">Multi-file batch conversion &amp; ZIP export</span><span data-lang="kr">2개 이상 파일 일괄 변환 및 ZIP 내보내기</span></li>
+        <li><span data-lang="en">Smart chunking (4K / 8K / 16K) for LLM context windows</span><span data-lang="kr">LLM 입력용 스마트 청킹 (4K / 8K / 16K)</span></li>
+        <li><span data-lang="en">Unlimited Prompt Vault with {{variable}} auto-fill &amp; JSON backup</span><span data-lang="kr">무제한 Prompt Vault ({{변수}} 자동 치환 · JSON 백업)</span></li>
+      </ul>
+      <div class="help" style="border-top:1px solid var(--border);padding-top:10px;">
+        <span data-lang="en">Checkout URL placeholder: <a href="https://YOUR-GUMROAD-URL" style="color:#0f766e;font-weight:700;">https://YOUR-GUMROAD-URL</a></span>
+        <span data-lang="kr">결제 링크 안내: <a href="https://YOUR-GUMROAD-URL" style="color:#0f766e;font-weight:700;">https://YOUR-GUMROAD-URL</a></span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="btnDismissModal">
+        <span data-lang="en">Keep Using Free Lite</span>
+        <span data-lang="kr">무료 라이트 계속 사용</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var lang = "en";
+  var lastFileName = "converted.md";
+
+  function el(id) { return document.getElementById(id); }
+
+  function showToast(msg, type) {
+    var t = el("toast");
+    t.textContent = msg;
+    t.className = "toast show" + (type ? " " + type : "");
+    setTimeout(function () { t.className = "toast"; }, 2500);
+  }
+
+  function openUpgradeModal(reasonKey) {
+    var map = {
+      multi: {
+        en: "Batch processing (2+ files at once) is available in the Full Edition.",
+        kr: "2개 이상 파일 동시 변환(일괄 처리)은 정식 풀버전 기능입니다."
+      },
+      chunk4k: {
+        en: "Smart Chunking (4K) is included in the Full Edition.",
+        kr: "스마트 청킹(4K)은 정식 풀버전 기능입니다."
+      },
+      chunk8k: {
+        en: "Smart Chunking (8K) is included in the Full Edition.",
+        kr: "스마트 청킹(8K)은 정식 풀버전 기능입니다."
+      },
+      chunk16k: {
+        en: "Smart Chunking (16K) is included in the Full Edition.",
+        kr: "스마트 청킹(16K)은 정식 풀버전 기능입니다."
+      },
+      vault: {
+        en: "Unlimited Prompt Vault with {{variable}} auto-fill is in the Full Edition.",
+        kr: "무제한 Prompt Vault({{변수}} 자동 치환)는 정식 풀버전 기능입니다."
+      },
+      zip: {
+        en: "Batch ZIP export is included in the Full Edition.",
+        kr: "일괄 ZIP 내보내기는 정식 풀버전 기능입니다."
+      }
+    };
+    var entry = map[reasonKey] || map.vault;
+    el("upgradeReason").textContent = lang === "kr" ? entry.kr : entry.en;
+    el("upgradeTitle").textContent = lang === "kr"
+      ? "LocalPrompt + PDF→MD Vault 풀버전 업그레이드"
+      : "Upgrade to Full LocalPrompt + PDF→MD Vault";
+    el("upgradeModal").classList.add("open");
+  }
+
+  function closeUpgradeModal() {
+    el("upgradeModal").classList.remove("open");
+  }
+
+  function setLang(next) {
+    lang = next;
+    document.body.classList.toggle("lang-kr", next === "kr");
+    document.documentElement.lang = next === "kr" ? "ko" : "en";
+    el("btnLangEn").classList.toggle("active", next === "en");
+    el("btnLangKr").classList.toggle("active", next === "kr");
+    el("btnCloseModal").textContent = next === "kr" ? "닫기" : "Close";
+  }
+
+  function copyText(text) {
+    if (!text) {
+      showToast(lang === "kr" ? "복사할 내용이 없습니다." : "Nothing to copy.", "error");
+      return;
+    }
+    var okMsg = lang === "kr" ? "Markdown을 복사했습니다." : "Markdown copied.";
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { showToast(okMsg, "success"); }).catch(function () { fallbackCopy(text, okMsg); });
+    } else {
+      fallbackCopy(text, okMsg);
+    }
+  }
+
+  function fallbackCopy(text, okMsg) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(okMsg, "success");
+    } catch (e) {
+      showToast(lang === "kr" ? "복사에 실패했습니다." : "Copy failed.", "error");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function downloadMd(filename, content) {
+    var blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  /* Pure-JS PDF Text Stream Parser */
+  function decodePdfLiteral(raw) {
+    var out = "";
+    for (var i = 0; i < raw.length; i++) {
+      var ch = raw[i];
+      if (ch === "\\" && i + 1 < raw.length) {
+        var n = raw[i + 1];
+        if (n === "n") { out += "\n"; i++; }
+        else if (n === "r") { out += "\r"; i++; }
+        else if (n === "t") { out += "\t"; i++; }
+        else if (n === "(" || n === ")" || n === "\\") { out += n; i++; }
+        else if (n >= "0" && n <= "7") {
+          var oct = n;
+          if (i + 2 < raw.length && raw[i + 2] >= "0" && raw[i + 2] <= "7") {
+            oct += raw[i + 2];
+            if (i + 3 < raw.length && raw[i + 3] >= "0" && raw[i + 3] <= "7") { oct += raw[i + 3]; i += 3; }
+            else { i += 2; }
+          } else { i++; }
+          out += String.fromCharCode(parseInt(oct, 8));
+        } else { out += n; i++; }
+      } else { out += ch; }
+    }
+    return out;
+  }
+
+  function decodePdfHex(hex) {
+    var clean = hex.replace(/\s+/g, "");
+    if (clean.length % 2 === 1) clean += "0";
+    var bytes = [];
+    for (var i = 0; i < clean.length; i += 2) {
+      var b = parseInt(clean.slice(i, i + 2), 16);
+      if (!isNaN(b)) bytes.push(b);
+    }
+    if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+      var u = "";
+      for (var j = 2; j + 1 < bytes.length; j += 2) u += String.fromCharCode((bytes[j] << 8) | bytes[j + 1]);
+      return u;
+    }
+    var s = "";
+    for (var k = 0; k < bytes.length; k++) s += String.fromCharCode(bytes[k]);
+    return s;
+  }
+
+  function extractBtEt(content) {
+    var pieces = [];
+    var btRegex = /BT\b([\s\S]*?)\bET/g;
+    var block;
+    while ((block = btRegex.exec(content)) !== null) {
+      var sec = block[1], i = 0, buf = "";
+      while (i < sec.length) {
+        var ch = sec[i];
+        if (ch === "(") {
+          var depth = 1, start = i + 1;
+          i++;
+          while (i < sec.length && depth > 0) {
+            if (sec[i] === "\\") { i += 2; continue; }
+            if (sec[i] === "(") depth++;
+            else if (sec[i] === ")") depth--;
+            i++;
+          }
+          buf += decodePdfLiteral(sec.slice(start, i - 1));
+        } else if (ch === "<" && sec[i + 1] !== "<") {
+          var endH = sec.indexOf(">", i + 1);
+          if (endH !== -1) { buf += decodePdfHex(sec.slice(i + 1, endH)); i = endH + 1; }
+          else i++;
+        } else if (sec.slice(i, i + 2) === "T*" || sec.slice(i, i + 2) === "TD" || sec.slice(i, i + 2) === "Td") {
+          if (buf.trim()) { pieces.push(buf); buf = ""; }
+          i += 2;
+        } else i++;
+      }
+      if (buf.trim()) pieces.push(buf);
+      pieces.push("");
+    }
+    return pieces.join("\n");
+  }
+
+  function bytesToLatin1(bytes) {
+    var chunks = [], cs = 0x8000;
+    for (var i = 0; i < bytes.length; i += cs) {
+      chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + cs)));
+    }
+    return chunks.join("");
+  }
+
+  async function tryInflate(rawBytes) {
+    if (typeof DecompressionStream !== "function") return null;
+    try {
+      var ds = new DecompressionStream("deflate");
+      var w = ds.writable.getWriter();
+      w.write(rawBytes);
+      w.close();
+      var r = ds.readable.getReader(), out = [], total = 0;
+      while (true) {
+        var res = await r.read();
+        if (res.done) break;
+        out.push(res.value);
+        total += res.value.length;
+      }
+      var merged = new Uint8Array(total), off = 0;
+      for (var i = 0; i < out.length; i++) { merged.set(out[i], off); off += out[i].length; }
+      return bytesToLatin1(merged);
+    } catch (e) { return null; }
+  }
+
+  async function parsePdf(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var text = bytesToLatin1(bytes);
+    if (text.slice(0, 5) !== "%PDF-") {
+      return { ok: false, text: "", diag: lang === "kr" ? "유효한 PDF 시그니처(%PDF-)가 아닙니다." : "Not a valid PDF header (%PDF- missing)." };
+    }
+    if (/\/Encrypt\b/.test(text)) {
+      return { ok: false, text: "", diag: lang === "kr" ? "암호화된 PDF는 로컬에서 추출할 수 없습니다." : "Encrypted/password-protected PDF cannot be extracted locally." };
+    }
+
+    var streams = 0, extracted = 0, skipped = 0, collected = [], pos = 0;
+    while (pos < text.length) {
+      var sIdx = text.indexOf("stream", pos);
+      if (sIdx === -1) break;
+      var dict = text.slice(Math.max(0, sIdx - 260), sIdx);
+      var after = sIdx + 6;
+      if (text[after] === "\r" && text[after + 1] === "\n") after += 2;
+      else if (text[after] === "\n" || text[after] === "\r") after += 1;
+      else { pos = after; continue; }
+
+      var eIdx = text.indexOf("endstream", after);
+      if (eIdx === -1) break;
+      streams++;
+      var endPos = eIdx;
+      if (text[endPos - 1] === "\n") endPos--;
+      if (text[endPos - 1] === "\r") endPos--;
+
+      var isFlate = /\/FlateDecode\b/.test(dict);
+      var decoded = isFlate ? await tryInflate(bytes.subarray(after, endPos)) : text.slice(after, endPos);
+      if (isFlate && !decoded) skipped++;
+      if (decoded && decoded.indexOf("BT") !== -1 && decoded.indexOf("ET") !== -1) {
+        var c = extractBtEt(decoded);
+        if (c.trim()) { collected.push(c.trim()); extracted++; }
+      }
+      pos = eIdx + 9;
+    }
+
+    var merged = collected.join("\n\n").trim();
+    if (!merged) {
+      return {
+        ok: false,
+        text: "",
+        diag: lang === "kr"
+          ? "추출된 텍스트가 없습니다. 스캔 이미지 PDF(OCR 미지원)이거나 특수 압축/폰트 인코딩 PDF일 수 있습니다."
+          : "No readable text found. This may be a scanned image PDF (no OCR) or use special compression/encoding."
+      };
+    }
+    return {
+      ok: true,
+      text: merged,
+      diag: (lang === "kr"
+        ? "PDF 로컬 파싱 완료 · 스트림 " + streams + "개 중 " + extracted + "개 추출" + (skipped ? " (압축 미해제 " + skipped + "개)" : "")
+        : "Local PDF parse complete · Extracted " + extracted + " of " + streams + " streams" + (skipped ? " (" + skipped + " skipped)" : ""))
+    };
+  }
+
+  function toMarkdown(raw) {
+    var h = el("optHeadings").checked;
+    var b = el("optBullets").checked;
+    var t = el("optTrim").checked;
+    var lines = String(raw || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].replace(/\s+$/g, "");
+      var trim = line.trim();
+      if (!trim) { out.push(""); continue; }
+      if (b && /^[•▪▸◦·]\s+/.test(trim)) line = "- " + trim.replace(/^[•▪▸◦·]\s+/, "");
+      else if (h && !/^#{1,6}\s/.test(trim) && !/^[-*]\s/.test(trim) && !/^\d+\.\s/.test(trim)) {
+        if (/^\d+[.)]\s+\S{2,40}$/.test(trim) && !/[.!?]$/.test(trim)) line = "## " + trim;
+        else if (/^\[[^\]]{2,30}\]$/.test(trim)) line = "### " + trim;
+      }
+      out.push(line);
+    }
+    var res = out.join("\n");
+    if (t) res = res.replace(/\n{3,}/g, "\n\n");
+    return res.trim();
+  }
+
+  function updateStats() {
+    var v = el("mdOutput").value;
+    el("statChars").textContent = String(v.length);
+    el("statWords").textContent = String(v.trim() ? v.trim().split(/\s+/).length : 0);
+    el("statLines").textContent = String(v ? v.split("\n").length : 0);
+  }
+
+  function handleFiles(fileList) {
+    if (!fileList || fileList.length === 0) return;
+    if (fileList.length >= 2) {
+      openUpgradeModal("multi");
+      return;
+    }
+    var file = fileList[0];
+    var mb = file.size / (1024 * 1024);
+    if (mb > 20) {
+      el("diagBox").textContent = lang === "kr"
+        ? "20MB 초과 파일(" + mb.toFixed(1) + "MB)은 브라우저 보호를 위해 처리할 수 없습니다."
+        : "Files over 20 MB (" + mb.toFixed(1) + " MB) are blocked for browser stability.";
+      showToast(lang === "kr" ? "20MB 초과 파일 불가" : "File exceeds 20 MB limit", "error");
+      return;
+    }
+
+    var ext = (file.name.split(".").pop() || "").toLowerCase();
+    lastFileName = file.name.replace(/\.[^.]+$/, "") + ".md";
+    el("fileMeta").textContent = file.name + " (" + (file.size < 1024 ? file.size + " B" : (file.size / 1024).toFixed(1) + " KB") + ")";
+
+    if (ext === "txt" || ext === "md" || ext === "markdown" || file.type === "text/plain" || file.type === "text/markdown") {
+      var fr = new FileReader();
+      fr.onload = function () {
+        el("mdOutput").value = toMarkdown(String(fr.result || ""));
+        updateStats();
+        el("diagBox").textContent = lang === "kr"
+          ? "TXT/MD 로컬 변환 완료 · 외부 전송 0건"
+          : "TXT/MD converted locally · 0 network requests";
+        showToast(lang === "kr" ? "변환 완료" : "Converted locally", "success");
+      };
+      fr.readAsText(file, "UTF-8");
+      return;
+    }
+
+    if (ext === "pdf" || file.type === "application/pdf") {
+      var frPdf = new FileReader();
+      frPdf.onload = function () {
+        parsePdf(frPdf.result).then(function (r) {
+          el("diagBox").textContent = r.diag;
+          el("mdOutput").value = r.ok ? toMarkdown(r.text) : "";
+          updateStats();
+          showToast(r.ok ? (lang === "kr" ? "PDF 추출 완료" : "PDF extracted") : (lang === "kr" ? "추출 실패" : "Extraction failed"), r.ok ? "success" : "error");
+        });
+      };
+      frPdf.readAsArrayBuffer(file);
+      return;
+    }
+
+    el("diagBox").textContent = lang === "kr"
+      ? "지원하지 않는 형식입니다. 텍스트 PDF, TXT, MD 파일만 선택하세요."
+      : "Unsupported format. Choose a text-based PDF, TXT, or MD file.";
+    showToast(lang === "kr" ? "미지원 형식" : "Unsupported format", "error");
+  }
+
+  /* Bind Events */
+  el("btnLangEn").addEventListener("click", function () { setLang("en"); });
+  el("btnLangKr").addEventListener("click", function () { setLang("kr"); });
+
+  var dz = el("dropzone"), fi = el("fileInput");
+  dz.addEventListener("click", function () { fi.click(); });
+  dz.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fi.click(); } });
+  fi.addEventListener("change", function (e) { handleFiles(e.target.files); fi.value = ""; });
+  dz.addEventListener("dragover", function (e) { e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", function () { dz.classList.remove("dragover"); });
+  dz.addEventListener("drop", function (e) { e.preventDefault(); dz.classList.remove("dragover"); handleFiles(e.dataTransfer.files); });
+
+  el("btnChunk4k").addEventListener("click", function () { openUpgradeModal("chunk4k"); });
+  el("btnChunk8k").addEventListener("click", function () { openUpgradeModal("chunk8k"); });
+  el("btnChunk16k").addEventListener("click", function () { openUpgradeModal("chunk16k"); });
+  el("btnVaultPro").addEventListener("click", function () { openUpgradeModal("vault"); });
+  el("btnBatchZip").addEventListener("click", function () { openUpgradeModal("zip"); });
+
+  el("btnCloseModal").addEventListener("click", closeUpgradeModal);
+  el("btnDismissModal").addEventListener("click", closeUpgradeModal);
+  el("upgradeModal").addEventListener("click", function (e) { if (e.target === el("upgradeModal")) closeUpgradeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeUpgradeModal(); });
+
+  el("mdOutput").addEventListener("input", updateStats);
+  el("btnCopyMd").addEventListener("click", function () { copyText(el("mdOutput").value); });
+  el("btnDownloadMd").addEventListener("click", function () {
+    var txt = el("mdOutput").value;
+    if (!txt.trim()) { showToast(lang === "kr" ? "다운로드할 내용이 없습니다." : "Nothing to download.", "error"); return; }
+    downloadMd(lastFileName, txt);
+  });
+  el("btnClearMd").addEventListener("click", function () {
+    el("mdOutput").value = "";
+    el("fileMeta").textContent = lang === "kr" ? "선택된 파일 없음" : "No file loaded yet.";
+    el("diagBox").textContent = lang === "kr" ? "초기화되었습니다." : "Cleared.";
+    updateStats();
+  });
+})();
+</script>
+</body>
+</html>
+

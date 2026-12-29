@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoloToolkit FreeHub — Offline PDF→MD &amp; VAT/Tax Quick Tools</title>
+<meta name="description" content="Free offline single-file browser utilities for solo builders and freelancers: local text-PDF to Markdown converter and quick VAT 10% / 3.3% withholding calculator. 0 server uploads.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SoloToolkit FreeHub — 0-Upload Offline Web Utilities">
+<meta property="og:description" content="Free offline text-PDF to Markdown converter and VAT 10% / 3.3% withholding calculator. Zero server uploads, zero external libraries.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="SoloToolkit FreeHub">
+<meta name="twitter:description" content="Free offline utilities for solo builders &amp; freelancers.">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-secondary: #334155;
+    --ink-muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #0f766e;
+    --accent-hover: #0d9488;
+    --accent-soft: #f0fdfa;
+    --accent-border: #99f6e4;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --warn-ink: #92400e;
+    --radius: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.6; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  .nav { background: var(--surface); border-bottom: 1px solid var(--border); }
+  .nav-inner { max-width: 1040px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 9px; }
+  .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent); font-size: 12px; font-weight: 700; }
+  .hero { padding: 48px 0 30px; text-align: center; }
+  .hero h1 { font-size: clamp(26px, 4.4vw, 40px); line-height: 1.2; letter-spacing: -0.03em; margin: 14px auto 12px; max-width: 740px; font-weight: 800; }
+  .hero p { color: var(--ink-secondary); max-width: 620px; margin: 0 auto; font-size: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin: 26px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 18px 0 28px; }
+  @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .card.featured { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .card h2, .card h3 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .card p { margin: 0; font-size: 13.5px; color: var(--ink-secondary); }
+  .price { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+  .price small { font-size: 13px; color: var(--ink-muted); font-weight: 600; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 700; font-size: 13.5px; text-decoration: none; cursor: pointer; margin-top: auto; }
+  .btn:hover { background: #f1f5f9; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .sec-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 34px 0 6px; }
+  .sec-sub { font-size: 14px; color: var(--ink-muted); margin: 0 0 12px; }
+  .limit-box { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: var(--radius); padding: 16px 18px; color: var(--warn-ink); font-size: 13px; margin: 26px 0 38px; }
+  .limit-box h3 { margin: 0 0 6px; font-size: 14px; font-weight: 800; }
+  .limit-box ul { margin: 0; padding-left: 18px; }
+  footer { border-top: 1px solid var(--border); background: var(--surface); padding: 18px 20px; font-size: 12px; color: var(--ink-muted); }
+  .foot-inner { max-width: 1040px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="mark">S</span><span>SoloToolkit FreeHub</span></div>
+    <span class="badge">0 Server Uploads · 100% Local</span>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="hero">
+    <span class="badge">No Login · No Subscription · Zero External JS</span>
+    <h1>Offline single-file tools for solo builders &amp; freelancers</h1>
+    <p>Try our two free browser-only utilities below. Every calculation and conversion runs locally on your device with zero external requests.</p>
+  </header>
+
+  <section class="grid-2" aria-label="Free tools">
+    <article class="card">
+      <span class="badge" style="width:fit-content;">Free Tool 01</span>
+      <h2>Local PDF / TXT / MD → Markdown</h2>
+      <p>Convert a local text-based PDF, TXT, or MD file into clean Markdown with heading and list formatting. Works offline in your browser.</p>
+      <a class="btn btn-primary" href="pdf2md/index.html">Open PDF→MD Converter →</a>
+    </article>
+
+    <article class="card">
+      <span class="badge" style="width:fit-content;">Free Tool 02</span>
+      <h2>VAT 10% &amp; 3.3% Withholding Calculator</h2>
+      <p>Quickly switch between tax-exclusive and tax-inclusive VAT 10% quotes, plus 3.3% withholding net payout checks. Pure local JS.</p>
+      <a class="btn btn-primary" href="taxquote/index.html">Open Tax &amp; Quote Tool →</a>
+    </article>
+  </section>
+
+  <section aria-label="Full editions">
+    <h2 class="sec-title">Full Offline Editions (One-Time Payment)</h2>
+    <p class="sec-sub">Upgrade only if you need unlimited storage, batch exports, or full margin/BEP quote printing.</p>
+
+    <div class="grid-3">
+      <article class="card">
+        <h3>LocalPrompt + PDF→MD Vault</h3>
+        <div class="price">$29 <small>one-time</small></div>
+        <p>Unlimited <code>{{variable}}</code> prompt vault, JSON backup/merge, 50 starter prompts, KR &amp; EN editions.</p>
+        <a class="btn" href="https://YOUR-GUMROAD-URL">Get LocalPrompt ($29)</a>
+      </article>
+
+      <article class="card">
+        <h3>Quote &amp; Margin Calculator</h3>
+        <div class="price">$19 <small>one-time</small></div>
+        <p>Line items, discounts, VAT/withholding, margin %, break-even (BEP), hidden-cost A4 print, UTF-8 BOM CSV.</p>
+        <a class="btn" href="https://YOUR-GUMROAD-URL">Get Calculator ($19)</a>
+      </article>
+
+      <article class="card featured">
+        <h3>2-Tool Solo Bundle</h3>
+        <div class="price">$39 <small>/ KR 49,000원</small></div>
+        <p>Both offline tools together in one bundle — zero subscriptions, zero server uploads, yours to keep locally.</p>
+        <a class="btn btn-primary" href="https://YOUR-GUMROAD-URL">Get 2-Tool Bundle ($39)</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="limit-box">
+    <h3>Honest Technical &amp; Scope Limitations</h3>
+    <ul>
+      <li><strong>PDF→MD tool:</strong> Supports local <strong>text-based PDF + TXT / MD only</strong>. Scanned image PDFs (no OCR), encrypted/password-protected PDFs, and files over <strong>20 MB</strong> are not supported.</li>
+      <li><strong>VAT / Tax Quote tool:</strong> Calculation helper only — <strong>not tax or legal advice</strong>. No contract generation, no cloud sync, and no team collaboration.</li>
+      <li>Always verify figures against your local rules and test CSV/layout display on your own Excel version and mobile device.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <span>SoloToolkit FreeHub · Static HTML (0 External Dependencies)</span>
+    <span>All links pointing to checkout use placeholder until launch approval.</span>
+  </div>
+</footer>
+</body>
+</html>
