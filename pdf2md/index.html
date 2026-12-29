@@ -244,16 +244,17 @@
             <span data-lang="kr">1회 결제</span>
           </div>
           <div class="pro-btns">
-            <button type="button" class="btn btn-pro btn-sm" id="btnChunk4k">Smart Chunk 4K</button>
-            <button type="button" class="btn btn-pro btn-sm" id="btnChunk8k">8K</button>
-            <button type="button" class="btn btn-pro btn-sm" id="btnChunk16k">16K</button>
             <button type="button" class="btn btn-pro btn-sm" id="btnVaultPro">
-              <span data-lang="en">Unlimited Prompt Vault</span>
-              <span data-lang="kr">무제한 Prompt Vault</span>
+              <span data-lang="en">Local Prompt Vault</span>
+              <span data-lang="kr">로컬 Prompt Vault</span>
             </button>
-            <button type="button" class="btn btn-pro btn-sm" id="btnBatchZip">
-              <span data-lang="en">Batch ZIP Export</span>
-              <span data-lang="kr">일괄 ZIP 내보내기</span>
+            <button type="button" class="btn btn-pro btn-sm" id="btnVarsPro">
+              <span data-lang="en">{{variable}} Auto-fill</span>
+              <span data-lang="kr">{{변수}} 자동 치환</span>
+            </button>
+            <button type="button" class="btn btn-pro btn-sm" id="btnJsonBackup">
+              <span data-lang="en">JSON Backup &amp; Merge</span>
+              <span data-lang="kr">JSON 백업·병합</span>
             </button>
           </div>
         </div>
@@ -357,9 +358,9 @@
         <span data-lang="kr">1회 결제 평생 소장. 정식 버전도 외부 서버 전송 0건·외부 라이브러리 0건 원칙 그대로 유지됩니다.</span>
       </div>
       <ul class="modal-list">
-        <li><span data-lang="en">Multi-file batch conversion &amp; ZIP export</span><span data-lang="kr">2개 이상 파일 일괄 변환 및 ZIP 내보내기</span></li>
-        <li><span data-lang="en">Smart chunking (4K / 8K / 16K) for LLM context windows</span><span data-lang="kr">LLM 입력용 스마트 청킹 (4K / 8K / 16K)</span></li>
-        <li><span data-lang="en">Unlimited Prompt Vault with {{variable}} auto-fill &amp; JSON backup</span><span data-lang="kr">무제한 Prompt Vault ({{변수}} 자동 치환 · JSON 백업)</span></li>
+        <li><span data-lang="en">Markdown (.md) export &amp; Save to Vault workflow</span><span data-lang="kr">Markdown(.md) 다운로드 및 Vault 바로 저장</span></li>
+        <li><span data-lang="en">Local Prompt Vault with {{variable}} auto-fill &amp; JSON backup/merge (browser storage)</span><span data-lang="kr">로컬 Prompt Vault ({{변수}} 자동 치환 · JSON 백업·병합 · 브라우저 저장 한도 적용)</span></li>
+        <li><span data-lang="en">50 starter prompts &amp; KR / EN editions</span><span data-lang="kr">스타터 프롬프트 50종 · 한국어/영어 에디션</span></li>
       </ul>
       <div class="help" style="border-top:1px solid var(--border);padding-top:10px;">
         <span data-lang="en">Checkout link: <a href="https://ssenlc.gumroad.com/l/localprompt-pdf-md-vault" style="color:#0f766e;font-weight:700;">https://ssenlc.gumroad.com/l/localprompt-pdf-md-vault</a></span>
@@ -396,28 +397,20 @@
   function openUpgradeModal(reasonKey) {
     var map = {
       multi: {
-        en: "Batch processing (2+ files at once) is available in the Full Edition.",
-        kr: "2개 이상 파일 동시 변환(일괄 처리)은 정식 풀버전 기능입니다."
-      },
-      chunk4k: {
-        en: "Smart Chunking (4K) is included in the Full Edition.",
-        kr: "스마트 청킹(4K)은 정식 풀버전 기능입니다."
-      },
-      chunk8k: {
-        en: "Smart Chunking (8K) is included in the Full Edition.",
-        kr: "스마트 청킹(8K)은 정식 풀버전 기능입니다."
-      },
-      chunk16k: {
-        en: "Smart Chunking (16K) is included in the Full Edition.",
-        kr: "스마트 청킹(16K)은 정식 풀버전 기능입니다."
+        en: "This free tool converts one file at a time. The Full Edition adds a Local Prompt Vault (browser storage) with {{variable}} auto-fill and JSON backup/merge.",
+        kr: "이 무료 도구는 파일 1개씩 변환합니다. 정식 풀버전은 브라우저에 저장되는 로컬 Prompt Vault, {{변수}} 자동 치환, JSON 백업·병합을 제공합니다."
       },
       vault: {
-        en: "Unlimited Prompt Vault with {{variable}} auto-fill is in the Full Edition.",
-        kr: "무제한 Prompt Vault({{변수}} 자동 치환)는 정식 풀버전 기능입니다."
+        en: "Local Prompt Vault (browser storage) with {{variable}} auto-fill is in the Full Edition.",
+        kr: "로컬 Prompt Vault({{변수}} 자동 치환 · 브라우저 저장 한도 적용)는 정식 풀버전 기능입니다."
       },
-      zip: {
-        en: "Batch ZIP export is included in the Full Edition.",
-        kr: "일괄 ZIP 내보내기는 정식 풀버전 기능입니다."
+      vars: {
+        en: "{{variable}} auto-fill with 50 starter prompts (KR & EN) is in the Full Edition.",
+        kr: "{{변수}} 자동 치환과 스타터 프롬프트 50종(한·영)은 정식 풀버전 기능입니다."
+      },
+      jsonBackup: {
+        en: "JSON Backup & Merge is included in the Full Edition.",
+        kr: "JSON 백업·병합은 정식 풀버전 기능입니다."
       }
     };
     var entry = map[reasonKey] || map.vault;
@@ -737,11 +730,9 @@
   dz.addEventListener("dragleave", function () { dz.classList.remove("dragover"); });
   dz.addEventListener("drop", function (e) { e.preventDefault(); dz.classList.remove("dragover"); handleFiles(e.dataTransfer.files); });
 
-  el("btnChunk4k").addEventListener("click", function () { openUpgradeModal("chunk4k"); });
-  el("btnChunk8k").addEventListener("click", function () { openUpgradeModal("chunk8k"); });
-  el("btnChunk16k").addEventListener("click", function () { openUpgradeModal("chunk16k"); });
   el("btnVaultPro").addEventListener("click", function () { openUpgradeModal("vault"); });
-  el("btnBatchZip").addEventListener("click", function () { openUpgradeModal("zip"); });
+  el("btnVarsPro").addEventListener("click", function () { openUpgradeModal("vars"); });
+  el("btnJsonBackup").addEventListener("click", function () { openUpgradeModal("jsonBackup"); });
 
   el("btnCloseModal").addEventListener("click", closeUpgradeModal);
   el("btnDismissModal").addEventListener("click", closeUpgradeModal);
