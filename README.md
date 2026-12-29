@@ -14,7 +14,7 @@ A zero-dependency static HTML hub offering two free offline utilities (`pdf2md/`
 1. Create a new **Public** GitHub repository named `solotoolkit`.
 2. Upload the contents of this ZIP keeping the folder structure (`index.html`, `pdf2md/`, `taxquote/`, `robots.txt`, `sitemap.xml`, `README.md`).
 3. Replace `YOUR-GITHUB-USER` in `robots.txt` and `sitemap.xml` with your GitHub username.
-4. Replace `https://YOUR-GUMROAD-URL` in `index.html`, `pdf2md/index.html`, and `taxquote/index.html` with your real checkout URL once approved.
+4. *(Done)* Live Gumroad checkout URLs are connected in `index.html`, `pdf2md/index.html`, and `taxquote/index.html`.
 5. Open **Settings → Pages**, set Source to **Deploy from a branch** → **`main` / `/ (root)`**, and click **Save**.
 6. Wait 1–2 minutes and verify `https://YOUR-GITHUB-USER.github.io/solotoolkit/` opens with 0 console/network errors.
 
