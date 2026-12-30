@@ -287,12 +287,14 @@
             <li><strong>Scanned image PDFs (no OCR)</strong> are not supported.</li>
             <li><strong>Encrypted/password-protected or special-compression PDFs</strong> may fail or extract partial text only.</li>
             <li><strong>Files over 20 MB</strong> are blocked for browser stability.</li>
+            <li><strong>Korean/CJK PDFs with embedded subset/CID fonts</strong> may not extract cleanly offline; garbled results are blocked with an honest notice. TXT / MD and standard Latin-text PDFs work best.</li>
           </ul>
           <ul data-lang="kr">
             <li><strong>로컬 텍스트 PDF + TXT / MD만 지원</strong>합니다.</li>
             <li><strong>스캔 이미지 PDF(OCR 미지원)</strong>는 추출할 수 없습니다.</li>
             <li><strong>암호화·특수 압축·커스텀 폰트 PDF</strong>는 실패하거나 일부만 추출될 수 있습니다.</li>
             <li><strong>20MB 초과 파일</strong>은 브라우저 보호를 위해 변환할 수 없습니다.</li>
+            <li><strong>임베디드 서브셋·CID 폰트 한글/CJK PDF</strong>는 오프라인에서 온전히 추출되지 않을 수 있고, 깨진 결과는 표시하지 않고 안내합니다. TXT / MD와 표준 라틴 문자 PDF가 가장 잘 변환됩니다.</li>
           </ul>
         </div>
       </aside>
@@ -475,32 +477,174 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
-  /* Pure-JS PDF Text Stream Parser */
-  function decodePdfLiteral(raw) {
+  /* QA fix 20261229: ToUnicode CMap + UTF-8 literal + garbage guard */
+  function qaUtf8Decode(str) {
+    var hasHigh = false;
+    for (var i = 0; i < str.length; i++) { if (str.charCodeAt(i) >= 0x80) { hasHigh = true; break; } }
+    if (!hasHigh || typeof TextDecoder !== "function") return str;
+    try {
+      var bytes = new Uint8Array(str.length);
+      for (var j = 0; j < str.length; j++) bytes[j] = str.charCodeAt(j) & 0xFF;
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch (e) { return str; }
+  }
+  function qaHexToUnicode(hex) {
+    var out = "";
+    for (var i = 0; i + 3 < hex.length + 1 && i + 4 <= hex.length; i += 4) {
+      out += String.fromCharCode(parseInt(hex.slice(i, i + 4), 16));
+    }
+    return out;
+  }
+  function qaParseToUnicode(cmapText) {
+    var map = {};
+    var bfchar = /beginbfchar([\s\S]*?)endbfchar/g, m;
+    while ((m = bfchar.exec(cmapText)) !== null) {
+      var pair = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g, p;
+      while ((p = pair.exec(m[1])) !== null) map[p[1].toUpperCase()] = qaHexToUnicode(p[2]);
+    }
+    var bfrange = /beginbfrange([\s\S]*?)endbfrange/g;
+    while ((m = bfrange.exec(cmapText)) !== null) {
+      var lines = m[1].split("\n");
+      for (var li = 0; li < lines.length; li++) {
+        var arr = lines[li].match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*\[([^\]]*)\]/);
+        if (arr) {
+          var lo = parseInt(arr[1], 16), width = arr[1].length;
+          var vals = arr[3].match(/<([0-9A-Fa-f]+)>/g) || [];
+          for (var vi = 0; vi < vals.length; vi++) {
+            var code = (lo + vi).toString(16).toUpperCase();
+            while (code.length < width) code = "0" + code;
+            map[code] = qaHexToUnicode(vals[vi].slice(1, -1));
+          }
+          continue;
+        }
+        var rng = lines[li].match(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/);
+        if (rng) {
+          var lo2 = parseInt(rng[1], 16), hi2 = parseInt(rng[2], 16), start = parseInt(rng[3], 16), w2 = rng[1].length;
+          for (var c = lo2; c <= hi2 && c - lo2 < 65536; c++) {
+            var code2 = c.toString(16).toUpperCase();
+            while (code2.length < w2) code2 = "0" + code2;
+            map[code2] = String.fromCharCode(start + (c - lo2));
+          }
+        }
+      }
+    }
+    return map;
+  }
+  function qaDecodeWithCMap(hex, cmap) {
+    var clean = hex.replace(/\s+/g, "").toUpperCase();
+    if (clean.length % 2 === 1) clean += "0";
+    var lengths = {};
+    for (var k in cmap) lengths[k.length] = true;
+    var out = "", i = 0;
+    while (i < clean.length) {
+      var matched = false;
+      for (var len = 8; len >= 2; len -= 2) {
+        if (lengths[len] && cmap[clean.slice(i, i + len)] !== undefined) {
+          out += cmap[clean.slice(i, i + len)]; i += len; matched = true; break;
+        }
+      }
+      if (!matched) { out += String.fromCharCode(parseInt(clean.slice(i, i + 2), 16)); i += 2; }
+    }
+    return out;
+  }
+  function qaMapLiteralWithCMap(str, cmap) {
+    var out = "";
+    for (var i = 0; i < str.length; i++) {
+      var code = str.charCodeAt(i).toString(16).toUpperCase();
+      if (code.length === 1) code = "0" + code;
+      out += cmap[code] !== undefined ? cmap[code] : str[i];
+    }
+    return out;
+  }
+  async function qaCollectFontCMaps(text, bytes, inflateFn, latin1Fn) {
+    var fontCMaps = {};
+    var objCMap = {};
+    var re = /\/ToUnicode\s+(\d+)\s+\d+\s+R/g, m;
+    var fontObjToCmapObj = {};
+    while ((m = re.exec(text)) !== null) {
+      var before = text.slice(0, m.index);
+      var objs = before.match(/(\d+)\s+\d+\s+obj/g);
+      if (objs && objs.length) {
+        var fontObj = objs[objs.length - 1].match(/(\d+)/)[1];
+        fontObjToCmapObj[fontObj] = m[1];
+      }
+    }
+    for (var fontObj2 in fontObjToCmapObj) {
+      var cmapObj = fontObjToCmapObj[fontObj2];
+      var objIdx = text.search(new RegExp("(^|[^0-9])" + cmapObj + "\\s+\\d+\\s+obj"));
+      if (objIdx === -1) continue;
+      var sIdx = text.indexOf("stream", objIdx);
+      if (sIdx === -1) continue;
+      var after = sIdx + 6;
+      if (text[after] === "\r" && text[after + 1] === "\n") after += 2;
+      else if (text[after] === "\n" || text[after] === "\r") after += 1;
+      var eIdx = text.indexOf("endstream", after);
+      if (eIdx === -1) continue;
+      var endPos = eIdx;
+      if (text[endPos - 1] === "\n") endPos--;
+      if (text[endPos - 1] === "\r") endPos--;
+      var dict = text.slice(objIdx, sIdx);
+      var decoded = /\/FlateDecode\b/.test(dict)
+        ? await inflateFn(bytes.subarray(after, endPos))
+        : text.slice(after, endPos);
+      if (decoded && decoded.indexOf("begincmap") !== -1) objCMap[fontObj2] = qaParseToUnicode(decoded);
+    }
+    var resRe = /\/(F[A-Za-z0-9]*)\s+(\d+)\s+\d+\s+R/g;
+    while ((m = resRe.exec(text)) !== null) {
+      if (objCMap[m[2]]) fontCMaps[m[1]] = objCMap[m[2]];
+    }
+    var keys = Object.keys(objCMap);
+    if (keys.length === 1) fontCMaps.__single = objCMap[keys[0]];
+    return fontCMaps;
+  }
+  function qaGarbageRatio(str) {
+    if (!str) return 0;
+    var bad = 0;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if ((c < 32 && c !== 10 && c !== 9 && c !== 13) || c === 0xFFFD) bad++;
+    }
+    return bad / str.length;
+  }
+
+  /* Pure-JS PDF Text Stream Extractor (100% offline, zero CDN) */
+  function decodePdfLiteralString(raw) {
     var out = "";
     for (var i = 0; i < raw.length; i++) {
       var ch = raw[i];
       if (ch === "\\" && i + 1 < raw.length) {
-        var n = raw[i + 1];
-        if (n === "n") { out += "\n"; i++; }
-        else if (n === "r") { out += "\r"; i++; }
-        else if (n === "t") { out += "\t"; i++; }
-        else if (n === "(" || n === ")" || n === "\\") { out += n; i++; }
-        else if (n >= "0" && n <= "7") {
-          var oct = n;
+        var next = raw[i + 1];
+        if (next === "n") { out += "\n"; i++; }
+        else if (next === "r") { out += "\r"; i++; }
+        else if (next === "t") { out += "\t"; i++; }
+        else if (next === "b") { out += "\b"; i++; }
+        else if (next === "f") { out += "\f"; i++; }
+        else if (next === "(" || next === ")" || next === "\\") { out += next; i++; }
+        else if (next === "\r" || next === "\n") {
+          if (next === "\r" && raw[i + 2] === "\n") i += 2;
+          else i++;
+        } else if (next >= "0" && next <= "7") {
+          var oct = next;
           if (i + 2 < raw.length && raw[i + 2] >= "0" && raw[i + 2] <= "7") {
             oct += raw[i + 2];
-            if (i + 3 < raw.length && raw[i + 3] >= "0" && raw[i + 3] <= "7") { oct += raw[i + 3]; i += 3; }
-            else { i += 2; }
+            if (i + 3 < raw.length && raw[i + 3] >= "0" && raw[i + 3] <= "7") {
+              oct += raw[i + 3];
+              i += 3;
+            } else { i += 2; }
           } else { i++; }
           out += String.fromCharCode(parseInt(oct, 8));
-        } else { out += n; i++; }
-      } else { out += ch; }
+        } else {
+          out += next;
+          i++;
+        }
+      } else {
+        out += ch;
+      }
     }
-    return out;
+    return qaUtf8Decode(out);
   }
 
-  function decodePdfHex(hex) {
+  function decodePdfHexString(hex) {
     var clean = hex.replace(/\s+/g, "");
     if (clean.length % 2 === 1) clean += "0";
     var bytes = [];
@@ -509,25 +653,37 @@
       if (!isNaN(b)) bytes.push(b);
     }
     if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
-      var u = "";
-      for (var j = 2; j + 1 < bytes.length; j += 2) u += String.fromCharCode((bytes[j] << 8) | bytes[j + 1]);
-      return u;
+      var utf16 = "";
+      for (var j = 2; j + 1 < bytes.length; j += 2) {
+        utf16 += String.fromCharCode((bytes[j] << 8) | bytes[j + 1]);
+      }
+      return utf16;
     }
-    var s = "";
-    for (var k = 0; k < bytes.length; k++) s += String.fromCharCode(bytes[k]);
-    return s;
+    var ascii = "";
+    for (var k = 0; k < bytes.length; k++) {
+      ascii += String.fromCharCode(bytes[k]);
+    }
+    return ascii;
   }
 
-  function extractBtEt(content) {
+  function extractTextFromPdfContent(content, fontCMaps) {
+    fontCMaps = fontCMaps || {}; var currentFont = null;
     var pieces = [];
     var btRegex = /BT\b([\s\S]*?)\bET/g;
     var block;
     while ((block = btRegex.exec(content)) !== null) {
-      var sec = block[1], i = 0, buf = "";
+      var sec = block[1];
+      var i = 0;
+      var lineBuf = "";
       while (i < sec.length) {
         var ch = sec[i];
+        if (ch === "/") {
+          var tfm = sec.slice(i, i + 40).match(/^\/([A-Za-z0-9]+)\s+[\d.]+\s+Tf/);
+          if (tfm) { currentFont = tfm[1]; i += tfm[0].length; continue; }
+        }
         if (ch === "(") {
-          var depth = 1, start = i + 1;
+          var depth = 1;
+          var start = i + 1;
           i++;
           while (i < sec.length && depth > 0) {
             if (sec[i] === "\\") { i += 2; continue; }
@@ -535,48 +691,71 @@
             else if (sec[i] === ")") depth--;
             i++;
           }
-          buf += decodePdfLiteral(sec.slice(start, i - 1));
+          var lit = sec.slice(start, i - 1);
+          var cmapL = fontCMaps[currentFont] || fontCMaps.__single;
+          lineBuf += cmapL ? qaMapLiteralWithCMap(decodePdfLiteralString(lit), cmapL) : decodePdfLiteralString(lit);
         } else if (ch === "<" && sec[i + 1] !== "<") {
-          var endH = sec.indexOf(">", i + 1);
-          if (endH !== -1) { buf += decodePdfHex(sec.slice(i + 1, endH)); i = endH + 1; }
-          else i++;
+          var endHex = sec.indexOf(">", i + 1);
+          if (endHex !== -1) {
+            var cmapH = fontCMaps[currentFont] || fontCMaps.__single;
+            lineBuf += cmapH ? qaDecodeWithCMap(sec.slice(i + 1, endHex), cmapH) : decodePdfHexString(sec.slice(i + 1, endHex));
+            i = endHex + 1;
+          } else {
+            i++;
+          }
         } else if (sec.slice(i, i + 2) === "T*" || sec.slice(i, i + 2) === "TD" || sec.slice(i, i + 2) === "Td") {
-          if (buf.trim()) { pieces.push(buf); buf = ""; }
+          if (lineBuf.trim()) {
+            pieces.push(lineBuf);
+            lineBuf = "";
+          }
           i += 2;
-        } else i++;
+        } else {
+          i++;
+        }
       }
-      if (buf.trim()) pieces.push(buf);
+      if (lineBuf.trim()) pieces.push(lineBuf);
       pieces.push("");
     }
     return pieces.join("\n");
   }
 
   function bytesToLatin1(bytes) {
-    var chunks = [], cs = 0x8000;
-    for (var i = 0; i < bytes.length; i += cs) {
-      chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + cs)));
+    var chunks = [];
+    var chunkSize = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunkSize) {
+      var slice = bytes.subarray(i, i + chunkSize);
+      chunks.push(String.fromCharCode.apply(null, slice));
     }
     return chunks.join("");
   }
 
-  async function tryInflate(rawBytes) {
+  async function tryInflateBytes(rawBytes) {
     if (typeof DecompressionStream !== "function") return null;
     try {
       var ds = new DecompressionStream("deflate");
-      var w = ds.writable.getWriter();
-      w.write(rawBytes);
-      w.close();
-      var r = ds.readable.getReader(), out = [], total = 0;
+      var writer = ds.writable.getWriter();
+      var writeTask = writer.write(rawBytes).then(function () { return writer.close(); });
+      writeTask.catch(function () {});
+      var reader = ds.readable.getReader();
+      var out = [];
+      var total = 0;
       while (true) {
-        var res = await r.read();
+        var res = await reader.read();
         if (res.done) break;
         out.push(res.value);
         total += res.value.length;
       }
-      var merged = new Uint8Array(total), off = 0;
-      for (var i = 0; i < out.length; i++) { merged.set(out[i], off); off += out[i].length; }
+      await writeTask;
+      var merged = new Uint8Array(total);
+      var offset = 0;
+      for (var i = 0; i < out.length; i++) {
+        merged.set(out[i], offset);
+        offset += out[i].length;
+      }
       return bytesToLatin1(merged);
-    } catch (e) { return null; }
+    } catch (e) {
+      return null;
+    }
   }
 
   async function parsePdf(buffer) {
@@ -589,49 +768,81 @@
       return { ok: false, text: "", diag: lang === "kr" ? "암호화된 PDF는 로컬에서 추출할 수 없습니다." : "Encrypted/password-protected PDF cannot be extracted locally." };
     }
 
-    var streams = 0, extracted = 0, skipped = 0, collected = [], pos = 0;
+    var fontCMaps = await qaCollectFontCMaps(text, bytes, tryInflateBytes, bytesToLatin1);
+    var streamCount = 0;
+    var extractedStreams = 0;
+    var flateSkipped = 0;
+    var collected = [];
+    var pos = 0;
+
     while (pos < text.length) {
       var sIdx = text.indexOf("stream", pos);
       if (sIdx === -1) break;
-      var dict = text.slice(Math.max(0, sIdx - 260), sIdx);
-      var after = sIdx + 6;
-      if (text[after] === "\r" && text[after + 1] === "\n") after += 2;
-      else if (text[after] === "\n" || text[after] === "\r") after += 1;
-      else { pos = after; continue; }
+      var dictSlice = text.slice(Math.max(text.lastIndexOf("obj", sIdx), sIdx - 4096), sIdx);
+      var afterIdx = sIdx + 6;
+      if (text[afterIdx] === "\r" && text[afterIdx + 1] === "\n") afterIdx += 2;
+      else if (text[afterIdx] === "\n" || text[afterIdx] === "\r") afterIdx += 1;
+      else { pos = afterIdx; continue; }
 
-      var eIdx = text.indexOf("endstream", after);
+      var eIdx = text.indexOf("endstream", afterIdx);
       if (eIdx === -1) break;
-      streams++;
-      var endPos = eIdx;
-      if (text[endPos - 1] === "\n") endPos--;
-      if (text[endPos - 1] === "\r") endPos--;
+      streamCount++;
 
-      var isFlate = /\/FlateDecode\b/.test(dict);
-      var decoded = isFlate ? await tryInflate(bytes.subarray(after, endPos)) : text.slice(after, endPos);
-      if (isFlate && !decoded) skipped++;
-      if (decoded && decoded.indexOf("BT") !== -1 && decoded.indexOf("ET") !== -1) {
-        var c = extractBtEt(decoded);
-        if (c.trim()) { collected.push(c.trim()); extracted++; }
+      var rawEnd = eIdx;
+      if (text[rawEnd - 1] === "\n") rawEnd--;
+      if (text[rawEnd - 1] === "\r") rawEnd--;
+
+      var isFlate = /\/FlateDecode\b/.test(dictSlice);
+      var decoded = null;
+      if (isFlate) {
+        decoded = await tryInflateBytes(bytes.subarray(afterIdx, rawEnd));
+        if (!decoded) flateSkipped++;
+      } else {
+        decoded = text.slice(afterIdx, rawEnd);
       }
+
+      if (decoded && decoded.indexOf("BT") !== -1 && decoded.indexOf("ET") !== -1) {
+        var chunk = extractTextFromPdfContent(decoded, fontCMaps);
+        if (chunk.trim()) {
+          collected.push(chunk.trim());
+          extractedStreams++;
+        }
+      }
+
       pos = eIdx + 9;
     }
 
     var merged = collected.join("\n\n").trim();
+    var head = lang === "kr"
+      ? "PDF 로컬 파싱 완료 · 스트림 " + streamCount + "개 중 " + extractedStreams + "개 추출" + (flateSkipped > 0 ? " (압축 미해제 " + flateSkipped + "개)" : "")
+      : "Local PDF parse complete · Extracted " + extractedStreams + " of " + streamCount + " streams" + (flateSkipped > 0 ? " (" + flateSkipped + " skipped)" : "");
+
+    if (merged && qaGarbageRatio(merged) > 0.15) {
+      return {
+        ok: false,
+        garbled: true,
+        text: "",
+        diag: head + "\n" + (lang === "kr"
+          ? "결과: 추출 텍스트가 깨져 있어 표시하지 않았습니다. CID 폰트 인코딩 PDF일 가능성이 높습니다."
+          : "Result: Extracted text was unreadable (likely CID font encoding), so it was not shown.")
+      };
+    }
     if (!merged) {
       return {
         ok: false,
         text: "",
-        diag: lang === "kr"
-          ? "추출된 텍스트가 없습니다. 스캔 이미지 PDF(OCR 미지원)이거나 특수 압축/폰트 인코딩 PDF일 수 있습니다."
-          : "No readable text found. This may be a scanned image PDF (no OCR) or use special compression/encoding."
+        diag: head + "\n" + (lang === "kr"
+          ? "결과: 추출된 텍스트가 없습니다. 스캔 이미지 PDF(OCR 미지원)이거나 특수 압축/CID 폰트 인코딩 PDF일 가능성이 높습니다."
+          : "Result: No readable text found. This may be a scanned image PDF (no OCR) or use custom CID/ToUnicode font encoding.")
       };
     }
+
     return {
       ok: true,
       text: merged,
-      diag: (lang === "kr"
-        ? "PDF 로컬 파싱 완료 · 스트림 " + streams + "개 중 " + extracted + "개 추출" + (skipped ? " (압축 미해제 " + skipped + "개)" : "")
-        : "Local PDF parse complete · Extracted " + extracted + " of " + streams + " streams" + (skipped ? " (" + skipped + " skipped)" : ""))
+      diag: head + "\n" + (lang === "kr"
+        ? "안내: PDF 내 특수 폰트·표·다단 레이아웃은 일부 깨지거나 누락될 수 있으니 결과를 확인 후 수정해 주세요."
+        : "Note: Tables, multi-column layouts, or custom fonts may extract partially. Please review the output.")
     };
   }
 
@@ -705,7 +916,7 @@
           el("diagBox").textContent = r.diag;
           el("mdOutput").value = r.ok ? toMarkdown(r.text) : "";
           updateStats();
-          showToast(r.ok ? (lang === "kr" ? "PDF 추출 완료" : "PDF extracted") : (lang === "kr" ? "추출 실패" : "Extraction failed"), r.ok ? "success" : "error");
+          showToast(r.ok ? (lang === "kr" ? "PDF 추출 완료" : "PDF extracted") : (r.garbled ? (lang === "kr" ? "깨진 텍스트 차단" : "Garbled text blocked") : (lang === "kr" ? "추출 실패" : "Extraction failed")), r.ok ? "success" : "error");
         });
       };
       frPdf.readAsArrayBuffer(file);
